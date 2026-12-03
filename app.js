@@ -86,18 +86,93 @@ function isSlotPast(dateStr, timeStr) {
 
 dateInput.value = toDateStr(new Date());
 
-function loadBookings() {
-  try {
-    const raw = localStorage.getItem(getStorageKey());
-    return raw ? JSON.parse(raw) : [];
-  } catch (e) {
-    return [];
-  }
+// --- БЕСПЛАТНАЯ СИНХРОНИЗАЦИЯ ЧЕРЕЗ GITHUB API ---
+const GH_TOKEN = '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'; 
+const GH_USER = 'Ostrouhov-s';
+const GH_REPO = 'Zapis-shinomontazh';
+
+let globalBookingsCache = [];
+let currentFileSha = null; 
+
+// Загрузка данных из репозитория GitHub
+function loadBookingsFromGitHub() {
+  const branch = localStorage.getItem('tire_shop_current_branch') || 'rabochaya';
+  const filename = 'db_' + branch + '.json';
+  const url = `https://github.com{GH_USER}/${GH_REPO}/contents/${filename}`;
+
+  fetch(url, {
+    headers: { 'Authorization': `token ${GH_TOKEN}`, 'Accept': 'application/vnd.github.v3+json' }
+  })
+  .then(response => {
+    if (response.status === 404) {
+      currentFileSha = null;
+      return [];
+    }
+    return response.json();
+  })
+  .then(data => {
+    if (Array.isArray(data)) {
+      globalBookingsCache = data;
+    } else if (data && data.content) {
+      currentFileSha = data.sha; 
+      const decodedText = decodeURIComponent(atob(data.content).split('').map(function(c) {
+        return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
+      }).join(''));
+      globalBookingsCache = JSON.parse(decodedText || '[]');
+    }
+    if (typeof renderSchedule === 'function') renderSchedule();
+  })
+  .catch(err => console.error('Ошибка загрузки базы с GitHub:', err));
 }
 
-function saveBookings(list) {
-  localStorage.setItem(getStorageKey(), JSON.stringify(list));
+// Перенаправляем стандартный вызов на кэш гитхаба
+function loadBookings() {
+  return globalBookingsCache;
 }
+
+// Сохранение файла db_rabochaya.json или db_kotovskogo.json в ваш репозиторий
+function saveBookings(list) {
+  const branch = localStorage.getItem('tire_shop_current_branch') || 'rabochaya';
+  const filename = 'db_' + branch + '.json';
+  const url = `https://github.com{GH_USER}/${GH_REPO}/contents/${filename}`;
+
+  globalBookingsCache = list;
+
+  const jsonText = JSON.stringify(list);
+  const base64Content = btoa(encodeURIComponent(jsonText).replace(/%([0-9A-F]{2})/g, function(match, p1) {
+    return String.fromCharCode(parseInt(p1, 16));
+  }));
+
+  const bodyData = {
+    message: `Update database for ${branch}`,
+    content: base64Content
+  };
+  
+  if (currentFileSha) {
+    bodyData.sha = currentFileSha; 
+  }
+
+  fetch(url, {
+    method: 'PUT',
+    headers: {
+      'Authorization': `token ${GH_TOKEN}`,
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify(bodyData)
+  })
+  .then(res => res.json())
+  .then(data => {
+    if (data && data.content) currentFileSha = data.content.sha;
+    console.log('База данных успешно сохранена на GitHub!');
+  })
+  .catch(err => console.error('Ошибка сохранения на GitHub:', err));
+}
+
+// Автопроверка обновлений каждые 15 секунд
+setInterval(loadBookingsFromGitHub, 15000);
+loadBookingsFromGitHub();
+
+
 
 
 function getSlotsForDate(dateStr) {
@@ -315,6 +390,74 @@ document.getElementById('exportCsv').addEventListener('click', function() {
 
   link.click();
 });
-
 setInterval(renderSchedule, 60000);
-renderSchedule();
+
+// --- ИЗОЛИРОВАННАЯ НЕЗАВИСИМАЯ ПАНЕЛЬ ПОДРАЗДЕЛЕНИЙ ---
+(function() {
+  const dayLabelEl = document.getElementById('dayLabel');
+  if (!dayLabelEl) return;
+  
+  const mainWrapper = dayLabelEl.parentElement?.parentElement; 
+  if (!mainWrapper) return;
+
+  dayLabelEl.parentElement.style.cssText = '';
+  dayLabelEl.style.cssText = '';
+
+  const customRow = document.createElement('div');
+  customRow.id = 'customBranchRow';
+  customRow.style.cssText = 'display: flex; gap: 15px; margin-top: 12px; padding-top: 10px; border-top: 1px dashed #cbd5e1; justify-content: center; width: 100%;';
+
+  const btnRabochaya = document.createElement('button');
+  btnRabochaya.type = 'button';
+  btnRabochaya.textContent = 'Рабочая';
+  btnRabochaya.style.cssText = 'flex: 1; max-width: 200px; height: 34px; font-weight: bold; font-size: 13px; border: none; border-radius: 6px; cursor: pointer; transition: all 0.15s; text-align: center;';
+
+  const btnKotovskogo = document.createElement('button');
+  btnKotovskogo.type = 'button';
+  btnKotovskogo.textContent = 'Котовского';
+  btnKotovskogo.style.cssText = 'flex: 1; max-width: 200px; height: 34px; font-weight: bold; font-size: 13px; border: none; border-radius: 6px; cursor: pointer; transition: all 0.15s; text-align: center;';
+
+  customRow.appendChild(btnRabochaya);
+  customRow.appendChild(btnKotovskogo);
+  mainWrapper.appendChild(customRow);
+
+  const themes = {
+    rabochaya: { primary: '#2563eb', bg: '#eff6ff' },
+    kotovskogo: { primary: '#10b981', bg: '#ecfdf5' }
+  };
+
+  function updateBranchUI() {
+    const currentBranch = localStorage.getItem('tire_shop_current_branch') || 'rabochaya';
+    
+    if (currentBranch === 'rabochaya') {
+      btnRabochaya.style.background = themes.rabochaya.primary;
+      btnRabochaya.style.color = '#ffffff';
+      btnKotovskogo.style.background = '#e2e8f0';
+      btnKotovskogo.style.color = '#475569';
+      mainWrapper.style.background = themes.rabochaya.bg;
+      mainWrapper.style.borderColor = themes.rabochaya.primary;
+    } else {
+      btnKotovskogo.style.background = themes.kotovskogo.primary;
+      btnKotovskogo.style.color = '#ffffff';
+      btnRabochaya.style.background = '#e2e8f0';
+      btnRabochaya.style.color = '#475569';
+      mainWrapper.style.background = themes.kotovskogo.bg;
+      mainWrapper.style.borderColor = themes.kotovskogo.primary;
+    }
+  }
+
+  btnRabochaya.addEventListener('click', function() {
+    localStorage.setItem('tire_shop_current_branch', 'rabochaya');
+    updateBranchUI();
+    if (typeof loadBookingsFromGitHub === 'function') loadBookingsFromGitHub();
+  });
+
+  btnKotovskogo.addEventListener('click', function() {
+    localStorage.setItem('tire_shop_current_branch', 'kotovskogo');
+    updateBranchUI();
+    if (typeof loadBookingsFromGitHub === 'function') loadBookingsFromGitHub();
+  });
+
+  setTimeout(updateBranchUI, 50);
+})();
+

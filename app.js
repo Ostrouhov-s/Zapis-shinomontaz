@@ -1,21 +1,21 @@
-﻿// Инициализируем филиал по умолчанию ('rabochaya'), если он еще не выбран
+﻿// Инициализируем филиал по умолчанию (для совместимости с localStorage)
 if (!localStorage.getItem('tire_shop_current_branch')) {
   localStorage.setItem('tire_shop_current_branch', 'rabochaya');
 }
 
-// Динамическое получение ключа в зависимости от выбранного подразделения
-function getStorageKey() {
-  const branch = localStorage.getItem('tire_shop_current_branch') || 'rabochaya';
-  return 'tire_shop_offline_bookings_v3_' + branch;
-}
+// Всегда используем один файл базы данных
+const DB_FILENAME = 'db_rabochaya.json';
 
+// Константы
+const GH_USER = 'Ostrouhov-s';
+const GH_REPO = 'Zapis-shinomontaz';
 const DAYS_RU = ['Воскресенье', 'Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота'];
 
 const PRICE_LIST = [
   { size: 'R14', stamp: 2100, alloy: 2300, runflat: null },
   { size: 'R15', stamp: 2300, alloy: 2500, runflat: null },
   { size: 'R16', stamp: 2500, alloy: 2700, runflat: null },
-  { size: 'R16 parketnik SUV 215/65', stamp: 2700, alloy: 2900, runflat: null },
+  { size: 'R16 parketnik SUV 215/65', stamp: 2700, alloy: 29pourrait, runflat: null },
   { size: 'R17', stamp: 2800, alloy: 3000, runflat: null },
   { size: 'R17 parketnik', stamp: 3000, alloy: 3200, runflat: null },
   { size: 'R17 SUV', stamp: 3200, alloy: 3400, runflat: null },
@@ -32,6 +32,7 @@ const PRICE_LIST = [
 
 const TYPE_NAMES = { stamp: 'Штамп.', alloy: 'Литые', runflat: 'RunFlat' };
 
+// Элементы DOM
 const dateInput = document.getElementById('selectedDate');
 const dayLabel = document.getElementById('dayLabel');
 const statsText = document.getElementById('statsText');
@@ -50,17 +51,12 @@ const bookingForm = document.getElementById('bookingForm');
 
 let selectedType = 'alloy';
 let selectedDuration = 30;
+let globalBookingsCache = [];
+let currentFileSha = null;
 
-PRICE_LIST.forEach(function(item, idx) {
-  const opt = document.createElement('option');
-  opt.value = String(idx);
-  opt.textContent = item.size;
-  if (item.size === 'R16') opt.selected = true;
-  wheelSizeEl.appendChild(opt);
-});
-
+// Вспомогательные функции даты
 function toDateStr(d) {
-  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, 0) + '-' + String(d.getDate()).padStart(2, 0);
 }
 
 function parseDateStr(str) {
@@ -71,7 +67,7 @@ function parseDateStr(str) {
 function addMinutes(timeStr, minsToAdd) {
   const p = timeStr.split(':').map(Number);
   const total = p[0] * 60 + p[1] + minsToAdd;
-  return String(Math.floor(total / 60)).padStart(2, '0') + ':' + String(total % 60).padStart(2, '0');
+  return String(Math.floor(total / 60)).padStart(2, 0) + ':' + String(total % 60).padStart(2, 0);
 }
 
 function isSlotPast(dateStr, timeStr) {
@@ -83,20 +79,28 @@ function isSlotPast(dateStr, timeStr) {
   return (parts[0] * 60 + parts[1]) < (now.getHours() * 60 + now.getMinutes());
 }
 
-if (dateInput) {
-  dateInput.value = toDateStr(new Date());
+// Генерация слотов по дню недели
+function getSlotsForDate(dateStr) {
+  const d = parseDateStr(dateStr);
+  const dayIdx = d.getDay();
+  let startHour = 9;
+  let endHour = 19;
+  if (dayIdx === 0) { startHour = 10; endHour = 18; }
+  const slots = [];
+  let current = String(startHour).padStart(2, 0) + ':00';
+  const endStr = String(endHour).padStart(2, 0) + ':00';
+  while (current < endStr) {
+    slots.push(current);
+    current = addMinutes(current, 30);
+  }
+  return slots;
 }
-// --- СИНХРОНИЗАЦИЯ ЧЕРЕЗ GITHUB API ---
-const GH_USER = 'Ostrouhov-s';
-const GH_REPO = 'Zapis-shinomontaz';
-let globalBookingsCache = [];
-let currentFileSha = null; 
 
-// Безопасное получение токена из localStorage
+// Получение токена GitHub
 function getGitHubToken() {
   let token = localStorage.getItem('tire_shop_gh_token');
   if (!token) {
-    token = prompt('Пожалуйста, введите ваш личный токен GitHub (ghp_...) для синхронизации базы данных:');
+    token = prompt('Введите ваш личный токен GitHub (ghp_...) для синхронизации базы:');
     if (token) {
       token = token.trim();
       localStorage.setItem('tire_shop_gh_token', token);
@@ -105,156 +109,114 @@ function getGitHubToken() {
   return token;
 }
 
-// Загрузка данных из репозитория GitHub
-function loadBookingsFromGitHub() {
+// Загрузка базы из репозитория
+async function loadBookingsFromGitHub() {
   const token = getGitHubToken();
   if (!token) {
-    if (typeof renderSchedule === 'function') renderSchedule();
+    showError('Для работы с базой нужен токен GitHub.');
+    renderSchedule();
     return;
   }
 
-  const branch = localStorage.getItem('tire_shop_current_branch') || 'rabochaya';
-  const filename = 'db_' + branch + '.json';
-  const url = `https://github.com{GH_USER}/${GH_REPO}/contents/${filename}`;
+  const url = `https://api.github.com/repos/${GH_USER}/${GH_REPO}/contents/${DB_FILENAME}`;
+  try {
+    const response = await fetch(url, {
+      headers: { 'Authorization': `token ${token}`, 'Accept': 'application/vnd.github.v3+json' }
+    });
 
-  fetch(url, {
-    headers: { 'Authorization': `token ${token}`, 'Accept': 'application/vnd.github.v3+json' }
-  })
-  .then(response => {
     if (response.status === 404) {
+      // Файл ещё не создан — база пустая
+      globalBookingsCache = [];
       currentFileSha = null;
-      return [];
+      renderSchedule();
+      return;
     }
-    return response.json();
-  })
-  .then(data => {
-    if (Array.isArray(data)) {
-      globalBookingsCache = data;
-    } else if (data && data.content) {
-      currentFileSha = data.sha; 
-      const decodedText = decodeURIComponent(atob(data.content).split('').map(function(c) {
-        return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
-      }).join(''));
-      globalBookingsCache = JSON.parse(decodedText || '[]');
-    }
-    if (typeof renderSchedule === 'function') renderSchedule();
-  })
-  .catch(err => {
-    console.error('Ошибка загрузки базы с GitHub:', err);
-    if (typeof renderSchedule === 'function') renderSchedule();
-  });
+
+    if (!response.ok) throw new Error(`Ошибка ${response.status}`);
+
+    const data = await response.json();
+    currentFileSha = data.sha;
+    const decodedText = atob(data.content.replace(/-/g, '+').replace(/_/g, '/'));
+    globalBookingsCache = JSON.parse(decodedText || '[]');
+    renderSchedule();
+  } catch (err) {
+    console.error('Ошибка загрузки базы:', err);
+    showError('Не удалось загрузить базу бронирований. Проверьте интернет и токен.');
+    renderSchedule([]);
+  }
 }
 
-// Возвращаем сохраненный кэш
-function loadBookings() {
-  return globalBookingsCache;
-}
-
-// Сохранение файла в репозиторий
-function saveBookings(list) {
+// Сохранение базы в репозиторий
+async function saveBookings(list) {
   const token = getGitHubToken();
   if (!token) return;
 
-  const branch = localStorage.getItem('tire_shop_current_branch') || 'rabochaya';
-  const filename = 'db_' + branch + '.json';
-  const url = `https://github.com{GH_USER}/${GH_REPO}/contents/${filename}`;
-
-  globalBookingsCache = list;
-
   const jsonText = JSON.stringify(list);
-  const base64Content = btoa(encodeURIComponent(jsonText).replace(/%([0-9A-F]{2})/g, function(match, p1) {
-    return String.fromCharCode(parseInt(p1, 16));
-  }));
+  const base64Content = btoa(unescape(encodeURIComponent(jsonText)));
 
   const bodyData = {
-    message: `Update database for ${branch}`,
-    content: base64Content
+    message: `Update database for ${DB_FILENAME}`,
+    content: base64Content,
+    sha: currentFileSha
   };
-  
-  if (currentFileSha) {
-    bodyData.sha = currentFileSha; 
-  }
 
-  fetch(url, {
-    method: 'PUT',
-    headers: {
-      'Authorization': `token ${token}`,
-      'Content-Type': 'application/json'
-    },
-    body: JSON.stringify(bodyData)
-  })
-  .then(res => res.json())
-  .then(data => {
-    if (data && data.content) currentFileSha = data.content.sha;
-    console.log('База данных успешно сохранена на GitHub!');
-  })
-  .catch(err => console.error('Ошибка сохранения на GitHub:', err));
-}
-// Генерация временных слотов для расписания с учетом дня недели
-function getSlotsForDate(dateStr) {
-  const d = parseDateStr(dateStr);
-  const dayIdx = d.getDay();
-  
-  let startHour = 9;
-  let endHour = 19;
-  if (dayIdx === 0) {
-    startHour = 10;
-    endHour = 18;
+  const url = `https://api.github.com/repos/${GH_USER}/${GH_REPO}/contents/${DB_FILENAME}`;
+  try {
+    const response = await fetch(url, {
+      method: 'PUT',
+      headers: { 'Authorization': `token ${token}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify(bodyData)
+    });
+    const result = await response.json();
+    if (result && result.content) currentFileSha = result.content.sha;
+    console.log('База успешно сохранена на GitHub');
+  } catch (err) {
+    console.error('Ошибка сохранения:', err);
+    alert('Не удалось сохранить изменения. Проверьте токен и права доступа.');
   }
-
-  const slots = [];
-  let current = String(startHour).padStart(2, '0') + ':00';
-  const endStr = String(endHour).padStart(2, '0') + ':00';
-
-  while (current < endStr) {
-    slots.push(current);
-    current = addMinutes(current, 30);
-  }
-  return slots;
 }
 
-// Функция рендеринга таблицы расписания
-function renderSchedule() {
+// Отображение расписания
+function renderSchedule(bookings = globalBookingsCache) {
   if (!scheduleBody) return;
   const dateStr = dateInput.value;
-  
+
   if (dayLabel) {
     const d = parseDateStr(dateStr);
     dayLabel.textContent = DAYS_RU[d.getDay()];
   }
 
   const slots = getSlotsForDate(dateStr);
-  const bookings = loadBookings();
-
   let html = '';
-  slots.forEach(function(time) {
+
+  slots.forEach(time => {
     const b1 = bookings.find(b => b.date === dateStr && b.time === time && String(b.post) === '1');
     const b2 = bookings.find(b => b.date === dateStr && b.time === time && String(b.post) === '2');
 
     html += `<div class="schedule-row">`;
-    html += `  <div class="time-cell">${time}</div>`;
+    html += `<div class="time-cell">${time}</div>`;
 
-    // Ячейка Поста 1
-    html += `  <div class="slot-cell">`;
+    // Пост 1
+    html += `<div class="slot-cell">`;
     if (b1) {
-      const isCont = b1.isContinuation ? 'cont-slot' : 'busy-slot';
+      const cls = b1.isContinuation ? 'cont-slot' : 'busy-slot';
       const text = b1.isContinuation ? '...' : `${b1.car || 'Авто'} (${b1.radius})`;
-      html += `    <div class="${isCont}" data-id="${b1.id}">${text}</div>`;
+      html += `<div class="${cls}" data-id="${b1.id}">${text}</div>`;
     } else {
-      html += `    <div class="free-slot" onclick="window.openBookingModal('${time}', '1')">Свободно</div>`;
+      html += `<div class="free-slot" onclick="window.openBookingModal('${time}', '1')">Свободно</div>`;
     }
-    html += `  </div>`;
+    html += `</div>`;
 
-    // Ячейка Поста 2
-    html += `  <div class="slot-cell">`;
+    // Пост 2
+    html += `<div class="slot-cell">`;
     if (b2) {
-      const isCont = b2.isContinuation ? 'cont-slot' : 'busy-slot';
+      const cls = b2.isContinuation ? 'cont-slot' : 'busy-slot';
       const text = b2.isContinuation ? '...' : `${b2.car || 'Авто'} (${b2.radius})`;
-      html += `    <div class="${isCont}" data-id="${b2.id}">${text}</div>`;
+      html += `<div class="${cls}" data-id="${b2.id}">${text}</div>`;
     } else {
-      html += `    <div class="free-slot" onclick="window.openBookingModal('${time}', '2')">Свободно</div>`;
+      html += `<div class="free-slot" onclick="window.openBookingModal('${time}', '2')">Свободно</div>`;
     }
-    html += `  </div>`;
+    html += `</div>`;
 
     html += `</div>`;
   });
@@ -262,11 +224,20 @@ function renderSchedule() {
   scheduleBody.innerHTML = html;
 }
 
-// Принудительно вызываем рендер при изменении даты в календаре
-if (dateInput) {
-  dateInput.addEventListener('change', renderSchedule);
+// Показ ошибок пользователю
+function showError(msg) {
+  if (statsText) {
+    statsText.textContent = msg;
+    statsText.style.color = '#dc2626';
+    statsText.style.fontWeight = '600';
+  }
 }
 
-// Автопроверка обновлений каждые 15 секунд
+// Инициализация
+if (dateInput) {
+  dateInput.value = toDateStr(new Date());
+  dateInput.addEventListener('change', () => renderSchedule());
+}
+
 setInterval(loadBookingsFromGitHub, 15000);
 loadBookingsFromGitHub();

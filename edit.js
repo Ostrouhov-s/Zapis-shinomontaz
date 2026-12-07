@@ -521,7 +521,12 @@
 
     const receiptEl = document.getElementById('modalReceiptList');
     let extrasSum = 0;
-              '<div style="display:flex; justify-content:space-between; align-items:center; background:#fff; padding:4px 8px; border:1px solid #e2e8f0; border-radius:5px;">' +
+    if (receiptEl) {
+      const htmlLines = addedExtras.map(function(ex, i) {
+        const rowSum = ex.price * ex.qty;
+        extrasSum += rowSum;
+        return (
+          '<div style="display:flex; justify-content:space-between; align-items:center; background:#fff; padding:4px 8px; border:1px solid #e2e8f0; border-radius:5px;">' +
             '<span style="flex:1; padding-right:6px;">' + ex.name + ' × ' + ex.qty + '</span>' +
             '<span style="white-space:nowrap;">' +
               '<button type="button" data-act="dec" data-idx="' + i + '" style="padding:0 6px; cursor:pointer;">−</button> ' +

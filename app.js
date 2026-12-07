@@ -6,7 +6,7 @@ if (!localStorage.getItem('tire_shop_current_branch')) {
 // Всегда используем один файл базы данных
 const DB_FILENAME = 'db_rabochaya.json';
 
-// Константы
+// Константы GitHub и прайс-листа
 const GH_USER = 'Ostrouhov-s';
 const GH_REPO = 'Zapis-shinomontaz';
 const DAYS_RU = ['Воскресенье', 'Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота'];
@@ -15,7 +15,7 @@ const PRICE_LIST = [
   { size: 'R14', stamp: 2100, alloy: 2300, runflat: null },
   { size: 'R15', stamp: 2300, alloy: 2500, runflat: null },
   { size: 'R16', stamp: 2500, alloy: 2700, runflat: null },
-  { size: 'R16 parketnik SUV 215/65', stamp: 2700, alloy: 29pourrait, runflat: null },
+  { size: 'R16 parketnik SUV 215/65', stamp: 2700, alloy: 2900, runflat: null },
   { size: 'R17', stamp: 2800, alloy: 3000, runflat: null },
   { size: 'R17 parketnik', stamp: 3000, alloy: 3200, runflat: null },
   { size: 'R17 SUV', stamp: 3200, alloy: 3400, runflat: null },
@@ -53,10 +53,9 @@ let selectedType = 'alloy';
 let selectedDuration = 30;
 let globalBookingsCache = [];
 let currentFileSha = null;
-
 // Вспомогательные функции даты
 function toDateStr(d) {
-  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, 0) + '-' + String(d.getDate()).padStart(2, 0);
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 }
 
 function parseDateStr(str) {
@@ -67,7 +66,7 @@ function parseDateStr(str) {
 function addMinutes(timeStr, minsToAdd) {
   const p = timeStr.split(':').map(Number);
   const total = p[0] * 60 + p[1] + minsToAdd;
-  return String(Math.floor(total / 60)).padStart(2, 0) + ':' + String(total % 60).padStart(2, 0);
+  return String(Math.floor(total / 60)).padStart(2, '0') + ':' + String(total % 60).padStart(2, '0');
 }
 
 function isSlotPast(dateStr, timeStr) {
@@ -79,7 +78,7 @@ function isSlotPast(dateStr, timeStr) {
   return (parts[0] * 60 + parts[1]) < (now.getHours() * 60 + now.getMinutes());
 }
 
-// Генерация слотов по дню недели
+// Генерация временных слотов для расписания
 function getSlotsForDate(dateStr) {
   const d = parseDateStr(dateStr);
   const dayIdx = d.getDay();
@@ -87,8 +86,8 @@ function getSlotsForDate(dateStr) {
   let endHour = 19;
   if (dayIdx === 0) { startHour = 10; endHour = 18; }
   const slots = [];
-  let current = String(startHour).padStart(2, 0) + ':00';
-  const endStr = String(endHour).padStart(2, 0) + ':00';
+  let current = String(startHour).padStart(2, '0') + ':00';
+  const endStr = String(endHour).padStart(2, '0') + ':00';
   while (current < endStr) {
     slots.push(current);
     current = addMinutes(current, 30);
@@ -109,7 +108,7 @@ function getGitHubToken() {
   return token;
 }
 
-// Загрузка базы из репозитория
+// Загрузка базы из репозитория GitHub
 async function loadBookingsFromGitHub() {
   const token = getGitHubToken();
   if (!token) {
@@ -136,7 +135,8 @@ async function loadBookingsFromGitHub() {
 
     const data = await response.json();
     currentFileSha = data.sha;
-    const decodedText = atob(data.content.replace(/-/g, '+').replace(/_/g, '/'));
+    // Декодируем обычный Base64 от GitHub API
+    const decodedText = atob(data.content);
     globalBookingsCache = JSON.parse(decodedText || '[]');
     renderSchedule();
   } catch (err) {
@@ -146,7 +146,7 @@ async function loadBookingsFromGitHub() {
   }
 }
 
-// Сохранение базы в репозиторий
+// Сохранение базы в репозиторий GitHub
 async function saveBookings(list) {
   const token = getGitHubToken();
   if (!token) return;
@@ -175,8 +175,16 @@ async function saveBookings(list) {
     alert('Не удалось сохранить изменения. Проверьте токен и права доступа.');
   }
 }
+// Показ ошибок пользователю
+function showError(msg) {
+  if (statsText) {
+    statsText.textContent = msg;
+    statsText.style.color = '#dc2626';
+    statsText.style.fontWeight = '600';
+  }
+}
 
-// Отображение расписания
+// Отображение расписания постов
 function renderSchedule(bookings = globalBookingsCache) {
   if (!scheduleBody) return;
   const dateStr = dateInput.value;
@@ -224,20 +232,32 @@ function renderSchedule(bookings = globalBookingsCache) {
   scheduleBody.innerHTML = html;
 }
 
-// Показ ошибок пользователю
-function showError(msg) {
-  if (statsText) {
-    statsText.textContent = msg;
-    statsText.style.color = '#dc2626';
-    statsText.style.fontWeight = '600';
-  }
-}
-
-// Инициализация
+// Инициализация страницы
 if (dateInput) {
   dateInput.value = toDateStr(new Date());
   dateInput.addEventListener('change', () => renderSchedule());
 }
 
+// Навешиваем обработчики на кнопки навигации по датам
+document.getElementById('prevDay')?.addEventListener('click', () => {
+  const d = new Date(dateInput.value);
+  d.setDate(d.getDate() - 1);
+  dateInput.value = toDateStr(d);
+  renderSchedule();
+});
+
+document.getElementById('nextDay')?.addEventListener('click', () => {
+  const d = new Date(dateInput.value);
+  d.setDate(d.getDate() + 1);
+  dateInput.value = toDateStr(d);
+  renderSchedule();
+});
+
+document.getElementById('todayBtn')?.addEventListener('click', () => {
+  dateInput.value = toDateStr(new Date());
+  renderSchedule();
+});
+
+// Автозагрузка базы каждые 15 секунд
 setInterval(loadBookingsFromGitHub, 15000);
 loadBookingsFromGitHub();

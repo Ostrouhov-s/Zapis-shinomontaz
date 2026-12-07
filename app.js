@@ -11,17 +11,16 @@ function getStorageKey() {
 
 const DAYS_RU = ['Воскресенье', 'Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота'];
 
-
 const PRICE_LIST = [
   { size: 'R14', stamp: 2100, alloy: 2300, runflat: null },
   { size: 'R15', stamp: 2300, alloy: 2500, runflat: null },
   { size: 'R16', stamp: 2500, alloy: 2700, runflat: null },
-  { size: 'R16 паркетник SUV 215/65', stamp: 2700, alloy: 2900, runflat: null },
+  { size: 'R16 parketnik SUV 215/65', stamp: 2700, alloy: 2900, runflat: null },
   { size: 'R17', stamp: 2800, alloy: 3000, runflat: null },
-  { size: 'R17 паркетник', stamp: 3000, alloy: 3200, runflat: null },
+  { size: 'R17 parketnik', stamp: 3000, alloy: 3200, runflat: null },
   { size: 'R17 SUV', stamp: 3200, alloy: 3400, runflat: null },
   { size: 'R18', stamp: null, alloy: 3500, runflat: 3700 },
-  { size: 'R18 паркетник', stamp: null, alloy: 3600, runflat: null },
+  { size: 'R18 parketnik', stamp: null, alloy: 3600, runflat: null },
   { size: 'R18 SUV', stamp: null, alloy: 3800, runflat: 4000 },
   { size: 'R19', stamp: null, alloy: 3900, runflat: 4200 },
   { size: 'R19 SUV', stamp: null, alloy: 4100, runflat: null },
@@ -84,11 +83,15 @@ function isSlotPast(dateStr, timeStr) {
   return (parts[0] * 60 + parts[1]) < (now.getHours() * 60 + now.getMinutes());
 }
 
-dateInput.value = toDateStr(new Date());
-
-// --- БЕСПЛАТНАЯ СИНХРОНИЗАЦИЯ ЧЕРЕЗ GITHUB API ---
+if (dateInput) {
+  dateInput.value = toDateStr(new Date());
+}
+// --- СИНХРОНИЗАЦИЯ ЧЕРЕЗ GITHUB API ---
 const GH_USER = 'Ostrouhov-s';
-const GH_REPO = 'Zapis-shinomontazh';
+const GH_REPO = 'Zapis-shinomontaz'; 
+
+let globalBookingsCache = [];
+let currentFileSha = null; 
 
 // Безопасное получение токена из localStorage
 function getGitHubToken() {
@@ -103,24 +106,21 @@ function getGitHubToken() {
   return token;
 }
 
-
-let globalBookingsCache = [];
-let currentFileSha = null; 
-
 // Загрузка данных из репозитория GitHub
 function loadBookingsFromGitHub() {
+  const token = getGitHubToken();
+  if (!token) {
+    if (typeof renderSchedule === 'function') renderSchedule();
+    return;
+  }
+
   const branch = localStorage.getItem('tire_shop_current_branch') || 'rabochaya';
   const filename = 'db_' + branch + '.json';
   const url = `https://github.com{GH_USER}/${GH_REPO}/contents/${filename}`;
 
-
-    const token = getGitHubToken();
-  if (!token) return;
-
   fetch(url, {
     headers: { 'Authorization': `token ${token}`, 'Accept': 'application/vnd.github.v3+json' }
   })
-
   .then(response => {
     if (response.status === 404) {
       currentFileSha = null;
@@ -140,20 +140,25 @@ function loadBookingsFromGitHub() {
     }
     if (typeof renderSchedule === 'function') renderSchedule();
   })
-  .catch(err => console.error('Ошибка загрузки базы с GitHub:', err));
+  .catch(err => {
+    console.error('Ошибка загрузки базы с GitHub:', err);
+    if (typeof renderSchedule === 'function') renderSchedule();
+  });
 }
 
-// Перенаправляем стандартный вызов на кэш гитхаба
+// Возвращаем сохраненный кэш
 function loadBookings() {
   return globalBookingsCache;
 }
 
-// Сохранение файла db_rabochaya.json или db_kotovskogo.json в ваш репозиторий
+// Сохранение файла в репозиторий
 function saveBookings(list) {
+  const token = getGitHubToken();
+  if (!token) return;
+
   const branch = localStorage.getItem('tire_shop_current_branch') || 'rabochaya';
   const filename = 'db_' + branch + '.json';
   const url = `https://github.com{GH_USER}/${GH_REPO}/contents/${filename}`;
-
 
   globalBookingsCache = list;
 
@@ -171,9 +176,6 @@ function saveBookings(list) {
     bodyData.sha = currentFileSha; 
   }
 
-  const token = getGitHubToken();
-  if (!token) return;
-
   fetch(url, {
     method: 'PUT',
     headers: {
@@ -182,7 +184,6 @@ function saveBookings(list) {
     },
     body: JSON.stringify(bodyData)
   })
-
   .then(res => res.json())
   .then(data => {
     if (data && data.content) currentFileSha = data.content.sha;
@@ -190,17 +191,11 @@ function saveBookings(list) {
   })
   .catch(err => console.error('Ошибка сохранения на GitHub:', err));
 }
-
-// Автопроверка обновлений каждые 15 секунд
-setInterval(loadBookingsFromGitHub, 15000);
-loadBookingsFromGitHub();
-
 // Генерация временных слотов для расписания с учетом дня недели
 function getSlotsForDate(dateStr) {
   const d = parseDateStr(dateStr);
   const dayIdx = d.getDay();
   
-  // Определяем время работы: Вс (0) 10:00-18:00, остальные дни 09:00-19:00
   let startHour = 9;
   let endHour = 19;
   if (dayIdx === 0) {
@@ -224,7 +219,6 @@ function renderSchedule() {
   if (!scheduleBody) return;
   const dateStr = dateInput.value;
   
-  // Обновляем текстовый день недели в шапке
   if (dayLabel) {
     const d = parseDateStr(dateStr);
     dayLabel.textContent = DAYS_RU[d.getDay()];
@@ -235,7 +229,6 @@ function renderSchedule() {
 
   let html = '';
   slots.forEach(function(time) {
-    // Ищем, есть ли записи на этот слот для Поста 1 и Поста 2
     const b1 = bookings.find(b => b.date === dateStr && b.time === time && String(b.post) === '1');
     const b2 = bookings.find(b => b.date === dateStr && b.time === time && String(b.post) === '2');
 
@@ -275,3 +268,6 @@ if (dateInput) {
   dateInput.addEventListener('change', renderSchedule);
 }
 
+// Автопроверка обновлений каждые 15 секунд
+setInterval(loadBookingsFromGitHub, 15000);
+loadBookingsFromGitHub();

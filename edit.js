@@ -5,7 +5,7 @@
   const movePostEl = document.getElementById('movePost');
   const extraServiceEl = document.getElementById('extraService');
 
-  // Реализация функции изменения длительности слота (перенесена вверх, чтобы не было ошибки!)
+  // Реализация функции изменения длительности слота
   window.setDuration = function(mins) {
     selectedDuration = mins;
     if (durButtons) {
@@ -329,10 +329,9 @@
     });
   }
 })();
-
 // --- ДЕТАЛЬНЫЙ КАЛЬКУЛЯТОР ЦЕН И ДОП. РАБОТ ---
 (function() {
-    const DETAILED_PRICES = [
+  const DETAILED_PRICES = [
     { size: 'R 12, 13, 14', steel:, alloy:, rf: null },
     { size: 'R 15', steel:, alloy:, rf: null },
     { size: 'R 16', steel:, alloy:, rf: null },
@@ -352,7 +351,6 @@
     { size: 'R 23', steel: null, alloy:, rf: null }
   ];
 
-
   const EXTRA_WORKS = [
     { name: 'Балансировка чёрными грузами (1 колесо)', price: 200 },
     { name: 'Обработка ступицы медной смазкой (1 шт.)', price: 100 },
@@ -367,6 +365,26 @@
     { name: 'Герметизация бортов R12–14 (1 сторона)', price: 100 },
     { name: 'Герметизация бортов R15–16 (1 сторона)', price: 130 },
     { name: 'Герметизация бортов R17+ (1 сторона)', price: 150 },
+    { name: 'Зачистка диска (1 сторона)', price: 150 },
+    { name: 'Установка датчика давления (1 шт.)', price: 100 },
+    { name: 'Диагностика колеса (1 шт.)', price: 100 }
+  ];
+
+  const TYPE_MAP = { stamp: 'steel', alloy: 'alloy', runflat: 'rf' };
+  const TYPE_RU = { stamp: 'Штамп.', alloy: 'Литые', runflat: 'RunFlat' };
+
+  let calcMode = 'full';
+  let addedExtras = [];
+  let studsQty = 0;
+
+  wheelSizeEl.innerHTML = '<option value="-1">— Без шиномонтажа —</option>';
+  DETAILED_PRICES.forEach(function(item, idx) {
+    const opt = document.createElement('option');
+    opt.value = String(idx);
+    opt.textContent = item.size;
+    wheelSizeEl.appendChild(opt);
+  });
+
   const wheelTypesContainer = document.getElementById('wheelTypes');
   const calcBox = document.createElement('div');
   calcBox.id = 'inlineCalcBox';
@@ -491,85 +509,3 @@
           const isAct = m === calcMode;
           btn.style.borderColor = isAct ? '#2563eb' : '#cbd5e1';
           btn.style.background = isAct ? '#eff6ff' : '#fff';
-          const prEl = btn.querySelector('.cm-price');
-          if (prEl) prEl.textContent = base.sums[m].toLocaleString('ru-RU') + ' ₽';
-        });
-      }
-    }
-
-    const receiptEl = document.getElementById('modalReceiptList');
-    let extrasSum = 0;
-    if (receiptEl) {
-      const htmlLines = addedExtras.map(function(ex, i) {
-        const rowSum = ex.price * ex.qty;
-        extrasSum += rowSum;
-        return (
-          '<div style="display:flex; justify-content:space-between; align-items:center; background:#fff; padding:4px 8px; border:1px solid #e2e8f0; border-radius:5px;">' +
-            '<span style="flex:1; padding-right:6px;">' + ex.name + ' × ' + ex.qty + '</span>' +
-            '<span style="white-space:nowrap;">' +
-              '<button type="button" data-act="dec" data-idx="' + i + '" style="padding:0 6px; cursor:pointer;">−</button> ' +
-              '<button type="button" data-act="inc" data-idx="' + i + '" style="padding:0 6px; cursor:pointer;">+</button>' +
-              '<strong style="margin:0 6px;">' + rowSum.toLocaleString('ru-RU') + ' ₽</strong>' +
-              '<button type="button" data-act="del" data-idx="' + i + '" style="color:#dc2626; border:none; background:none; cursor:pointer; font-weight:bold;">×</button>' +
-            '</span>' +
-          '</div>'
-        );
-      });
-      receiptEl.innerHTML = htmlLines.join('');
-    }
-
-    const studsTotal = studsQty * 17;
-    const studsSumEl = document.getElementById('modalStudsSum');
-    if (studsSumEl) studsSumEl.textContent = studsTotal.toLocaleString('ru-RU') + ' ₽';
-
-    const baseInfo = getBaseCalc();
-    const baseSum = baseInfo ? baseInfo.currentSum : 0;
-    if (totalEl) totalEl.value = baseSum + extrasSum + studsTotal;
-  }
-
-  wheelSizeEl.addEventListener('change', function(e) {
-    e.stopImmediatePropagation();
-    if (wheelSizeEl.value === '-1') selectedType = '';
-    recalcModalTotal();
-  }, true);
-
-  if (wtButtons) {
-    wtButtons.forEach(function(btn) {
-      btn.addEventListener('click', function(e) {
-        e.stopImmediatePropagation();
-        if (btn.disabled) return;
-        selectedType = btn.dataset.type;
-        recalcModalTotal();
-      }, true);
-    });
-  }
-
-  const modeBtnsRow = document.getElementById('calcModeBtns');
-  if (modeBtnsRow) {
-    modeBtnsRow.addEventListener('click', function(e) {
-      const btn = e.target.closest('.cm-btn');
-      if (!btn) return;
-      calcMode = btn.dataset.mode;
-      recalcModalTotal();
-    });
-  }
-
-  const addExtraBtn = document.getElementById('modalAddExtraBtn');
-  if (addExtraBtn) {
-    addExtraBtn.addEventListener('click', function() {
-      const item = EXTRA_WORKS[Number(modalExtraSel.value)];
-      const found = addedExtras.find(function(x) { return x.name === item.name; });
-      if (found) found.qty += 1;
-      else addedExtras.push({ name: item.name, price: item.price, qty: 1 });
-      recalcModalTotal();
-    });
-  }
-
-  const receiptListEl = document.getElementById('modalReceiptList');
-  if (receiptListEl) {
-    receiptListEl.addEventListener('click', function(e) {
-      const btn = e.target.closest('button[data-act]');
-      if (!btn) return;
-      const idx = Number(btn.dataset.idx);
-      const act = btn.dataset.act;
-      if (act === 'inc') addedExtras[idx].qty += 1;

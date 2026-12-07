@@ -351,6 +351,7 @@
     { size: 'R 23', steel: null, alloy:, rf: null }
   ];
 
+
   const EXTRA_WORKS = [
     { name: 'Балансировка чёрными грузами (1 колесо)', price: 200 },
     { name: 'Обработка ступицы медной смазкой (1 шт.)', price: 100 },

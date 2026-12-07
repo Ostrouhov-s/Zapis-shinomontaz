@@ -47,287 +47,552 @@
       selectedType = item && item.alloy !== null ? 'alloy' : (item && item.stamp !== null ? 'stamp' : 'runflat');
     }
   }, true);
-// Заполнение списка свободных слотов для перемещения записи
-function fillMoveTimes(dateStr, selectedTime) {
-  const editIdEl = document.getElementById('editId');
-  const ignoreId = editIdEl ? editIdEl.value : '';
-  const post = movePostEl.value || formPost.value;
-  const slots = getSlotsForDate(dateStr);
-  const all = loadBookings();
 
-  const freeSlots = slots.filter(function(t) {
-    return !all.some(function(b) {
-      if (ignoreId && (String(b.id) === String(ignoreId) || String(b.parentId) === String(ignoreId))) {
-        return false;
-      }
-      return b.date === dateStr && String(b.post) === String(post) && b.time === t;
+  // Заполнение списка свободных слотов для перемещения записи
+  function fillMoveTimes(dateStr, selectedTime) {
+    const editIdEl = document.getElementById('editId');
+    const ignoreId = editIdEl ? editIdEl.value : '';
+    const post = movePostEl.value || formPost.value;
+    const slots = getSlotsForDate(dateStr);
+    const all = loadBookings();
+
+    const freeSlots = slots.filter(function(t) {
+      return !all.some(function(b) {
+        if (ignoreId && (String(b.id) === String(ignoreId) || String(b.parentId) === String(ignoreId))) {
+          return false;
+        }
+        return b.date === dateStr && String(b.post) === String(post) && b.time === t;
+      });
     });
-  });
 
-  moveTimeEl.innerHTML = freeSlots.map(function(t) {
-    return '<option value="' + t + '"' + (t === selectedTime ? ' selected' : '') + '>' + t + '</option>';
-  }).join('');
-}
-
-function refreshDur60ForTarget(ignoreId) {
-  const targetDate = moveControls && moveControls.style.display !== 'none' ? moveDateEl.value : dateInput.value;
-  const targetTime = moveControls && moveControls.style.display !== 'none' ? moveTimeEl.value : formTime.value;
-  const targetPost = moveControls && moveControls.style.display !== 'none' ? movePostEl.value : formPost.value;
-
-  const slots = getSlotsForDate(targetDate);
-  const nextTime = addMinutes(targetTime, 30);
-  const all = loadBookings();
-
-  const canBook60 = slots.includes(nextTime) && !all.some(function(b) {
-    if (ignoreId && (b.id === ignoreId || b.parentId === ignoreId)) return false;
-    return b.date === targetDate && String(b.post) === String(targetPost) && b.time === nextTime;
-  });
-
-  if (dur60Btn) dur60Btn.disabled = !canBook60;
-  if (!canBook60 && selectedDuration === 60) {
-    setDuration(30);
-  }
-}
-
-if (moveDateEl) {
-  moveDateEl.addEventListener('change', function() {
-    fillMoveTimes(moveDateEl.value, moveTimeEl.value);
-    const editIdEl = document.getElementById('editId');
-    refreshDur60ForTarget(editIdEl ? editIdEl.value : '');
-  });
-}
-
-if (moveTimeEl) {
-  moveTimeEl.addEventListener('change', function() {
-    formTime.value = moveTimeEl.value;
-    const editIdEl = document.getElementById('editId');
-    refreshDur60ForTarget(editIdEl ? editIdEl.value : '');
-  });
-}
-
-if (movePostEl) {
-  movePostEl.addEventListener('change', function() {
-    formPost.value = movePostEl.value;
-    fillMoveTimes(moveDateEl.value, moveTimeEl.value);
-    const editIdEl = document.getElementById('editId');
-    refreshDur60ForTarget(editIdEl ? editIdEl.value : '');
-  });
-}
-
-if (durButtons) {
-  durButtons.forEach(function(btn) {
-    btn.addEventListener('click', function() {
-      setDuration(Number(btn.dataset.mins));
-      refreshDur60ForTarget(document.getElementById('editId')?.value || null);
-    });
-  });
-}
-// Открытие окна редактирования существующей записи
-window.openEditModal = function(id) {
-  const all = loadBookings();
-  const booking = all.find(function(b) { return b.id === id; });
-  if (!booking) return;
-
-  const editIdEl = document.getElementById('editId');
-  const modalTitle = document.querySelector('.modal-head h2');
-  const submitBtn = document.getElementById('submitBtn') || bookingForm.querySelector('button[type="submit"]');
-
-  if (editIdEl) editIdEl.value = booking.id;
-  if (modalTitle) modalTitle.textContent = 'Редактирование / Перенос записи';
-  if (submitBtn) submitBtn.textContent = 'Сохранить изменения';
-
-  formTime.value = booking.time;
-  formPost.value = booking.post;
-  slotBanner.textContent = 'Текущий слот: ' + booking.date + ' • ' + booking.time + ' • Пост №' + booking.post;
-
-  if (moveControls) {
-    moveControls.style.display = 'grid';
-    moveDateEl.value = booking.date;
-    movePostEl.value = String(booking.post);
-    fillMoveTimes(booking.date, booking.time);
+    moveTimeEl.innerHTML = freeSlots.map(function(t) {
+      return '<option value="' + t + '"' + (t === selectedTime ? ' selected' : '') + '>' + t + '</option>';
+    }).join('');
   }
 
-  const sizeIdx = PRICE_LIST.findIndex(function(p) { return p.size === booking.radius; });
-  if (sizeIdx >= 0) {
-    wheelSizeEl.value = String(sizeIdx);
-    selectedType = booking.wheelType || 'alloy';
-  } else {
+  function refreshDur60ForTarget(ignoreId) {
+    const targetDate = moveControls && moveControls.style.display !== 'none' ? moveDateEl.value : dateInput.value;
+    const targetTime = moveControls && moveControls.style.display !== 'none' ? moveTimeEl.value : formTime.value;
+    const targetPost = moveControls && moveControls.style.display !== 'none' ? movePostEl.value : formPost.value;
+
+    const slots = getSlotsForDate(targetDate);
+    const nextTime = addMinutes(targetTime, 30);
+    const all = loadBookings();
+
+    const canBook60 = slots.includes(nextTime) && !all.some(function(b) {
+      if (ignoreId && (b.id === ignoreId || b.parentId === ignoreId)) return false;
+      return b.date === targetDate && String(b.post) === String(targetPost) && b.time === nextTime;
+    });
+
+    if (dur60Btn) dur60Btn.disabled = !canBook60;
+    if (!canBook60 && selectedDuration === 60) {
+      setDuration(30);
+    }
+  }
+
+  if (moveDateEl) {
+    moveDateEl.addEventListener('change', function() {
+      fillMoveTimes(moveDateEl.value, moveTimeEl.value);
+      const editIdEl = document.getElementById('editId');
+      refreshDur60ForTarget(editIdEl ? editIdEl.value : '');
+    });
+  }
+
+  if (moveTimeEl) {
+    moveTimeEl.addEventListener('change', function() {
+      formTime.value = moveTimeEl.value;
+      const editIdEl = document.getElementById('editId');
+      refreshDur60ForTarget(editIdEl ? editIdEl.value : '');
+    });
+  }
+
+  if (movePostEl) {
+    movePostEl.addEventListener('change', function() {
+      formPost.value = movePostEl.value;
+      fillMoveTimes(moveDateEl.value, moveTimeEl.value);
+      const editIdEl = document.getElementById('editId');
+      refreshDur60ForTarget(editIdEl ? editIdEl.value : '');
+    });
+  }
+
+  if (durButtons) {
+    durButtons.forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        setDuration(Number(btn.dataset.mins));
+        refreshDur60ForTarget(document.getElementById('editId')?.value || null);
+      });
+    });
+  }
+  // Открытие окна редактирования существующей записи
+  window.openEditModal = function(id) {
+    const all = loadBookings();
+    const booking = all.find(function(b) { return b.id === id; });
+    if (!booking) return;
+
+    const editIdEl = document.getElementById('editId');
+    const modalTitle = document.querySelector('.modal-head h2');
+    const submitBtn = document.getElementById('submitBtn') || bookingForm.querySelector('button[type="submit"]');
+
+    if (editIdEl) editIdEl.value = booking.id;
+    if (modalTitle) modalTitle.textContent = 'Редактирование / Перенос записи';
+    if (submitBtn) submitBtn.textContent = 'Сохранить изменения';
+
+    formTime.value = booking.time;
+    formPost.value = booking.post;
+    slotBanner.textContent = 'Текущий слот: ' + booking.date + ' • ' + booking.time + ' • Пост №' + booking.post;
+
+    if (moveControls) {
+      moveControls.style.display = 'grid';
+      moveDateEl.value = booking.date;
+      movePostEl.value = String(booking.post);
+      fillMoveTimes(booking.date, booking.time);
+    }
+
+    const sizeIdx = PRICE_LIST.findIndex(function(p) { return p.size === booking.radius; });
+    if (sizeIdx >= 0) {
+      wheelSizeEl.value = String(sizeIdx);
+      selectedType = booking.wheelType || 'alloy';
+    } else {
+      resetWheelSelection();
+    }
+
+    if (extraServiceEl) {
+      const extra = (booking.services || []).find(function(s) {
+        return !s.startsWith('Комплекс') && s !== 'Без уточнения услуг';
+      });
+      extraServiceEl.value = extra || '';
+    }
+
+    document.getElementById('carModel').value = booking.car || '';
+    document.getElementById('clientName').value = booking.name || '';
+    document.getElementById('clientPhone').value = booking.phone || '';
+
+    setDuration(booking.duration === 60 ? 60 : 30);
+    refreshDur60ForTarget(booking.id);
+    if (totalEl) totalEl.value = booking.total;
+
+    modalBackdrop.classList.add('open');
+    document.getElementById('carModel').focus();
+  };
+
+  // Открытие окна новой записи на свободный слот
+  window.openBookingModal = function(time, post) {
+    const dateStr = dateInput.value;
+    if (isSlotPast(dateStr, time)) {
+      alert('Нельзя записать на прошедшее время.');
+      if (typeof renderSchedule === 'function') renderSchedule();
+      return;
+    }
+
+    const editIdEl = document.getElementById('editId');
+    const modalTitle = document.querySelector('.modal-head h2');
+    const submitBtn = document.getElementById('submitBtn') || bookingForm.querySelector('button[type="submit"]');
+
+    if (editIdEl) editIdEl.value = '';
+    if (modalTitle) modalTitle.textContent = 'Запись клиента';
+    if (submitBtn) submitBtn.textContent = 'Записать на этот слот';
+    if (moveControls) moveControls.style.display = 'none';
+
+    formTime.value = time;
+    formPost.value = post;
+    slotBanner.textContent = 'Дата: ' + dateStr + ' • Время: ' + time + ' • Пост №' + post;
+
+    document.getElementById('carModel').value = '';
+    document.getElementById('clientName').value = '';
+    document.getElementById('clientPhone').value = '';
+    if (extraServiceEl) extraServiceEl.value = '';
     resetWheelSelection();
-  }
 
-  if (extraServiceEl) {
-    const extra = (booking.services || []).find(function(s) {
-      return !s.startsWith('Комплекс') && s !== 'Без уточнения услуг';
+    refreshDur60ForTarget(null);
+    setDuration(30);
+
+    modalBackdrop.classList.add('open');
+    document.getElementById('carModel').focus();
+  };
+
+  bookingForm.addEventListener('submit', function(e) {
+    e.preventDefault();
+    e.stopImmediatePropagation();
+
+    const editIdEl = document.getElementById('editId');
+    const editingId = editIdEl ? editIdEl.value : '';
+
+    const targetDate = (editingId && moveDateEl) ? moveDateEl.value : dateInput.value;
+    const targetTime = (editingId && moveTimeEl) ? moveTimeEl.value : formTime.value;
+    const targetPost = (editingId && movePostEl) ? movePostEl.value : formPost.value;
+    const nextTime = addMinutes(targetTime, 30);
+
+    if (!editingId && isSlotPast(targetDate, targetTime)) {
+      alert('Это время уже прошло.');
+      modalBackdrop.classList.remove('open');
+      if (typeof renderSchedule === 'function') renderSchedule();
+      return;
+    }
+
+    let all = loadBookings();
+    const existing = editingId ? all.find(function(b) { return b.id === editingId; }) : null;
+    const wasDone = existing ? Boolean(existing.done) : false;
+
+    const rest = editingId
+      ? all.filter(function(b) { return String(b.id) !== String(editingId) && String(b.parentId) !== String(editingId); })
+      : all;
+
+    const isFirstBusy = rest.some(function(b) {
+      return b.date === targetDate && b.time === targetTime && String(b.post) === String(targetPost);
     });
-    extraServiceEl.value = extra || '';
-  }
+    const isSecondBusy = selectedDuration === 60 && rest.some(function(b) {
+      return b.date === targetDate && b.time === nextTime && String(b.post) === String(targetPost);
+    });
 
-  document.getElementById('carModel').value = booking.car || '';
-  document.getElementById('clientName').value = booking.name || '';
-  document.getElementById('clientPhone').value = booking.phone || '';
+    if (isFirstBusy || isSecondBusy) {
+      alert('Выбранное время на Посту №' + targetPost + ' уже занято!');
+      return;
+    }
 
-  setDuration(booking.duration === 60 ? 60 : 30);
-  refreshDur60ForTarget(booking.id);
-  if (totalEl) totalEl.value = booking.total;
+    const sizeIdx = Number(wheelSizeEl.value);
+    const hasTires = sizeIdx >= 0 && PRICE_LIST[sizeIdx];
+    const radiusLabel = hasTires ? PRICE_LIST[sizeIdx].size : 'Сервис';
 
-  modalBackdrop.classList.add('open');
-  document.getElementById('carModel').focus();
-};
+    const services = [];
+    if (hasTires && selectedType) {
+      services.push('Комплекс (' + TYPE_NAMES[selectedType] + ')');
+    }
+    if (extraServiceEl && extraServiceEl.value) {
+      services.push(extraServiceEl.value);
+    }
+    if (!services.length) {
+      services.push('Без уточнения услуг');
+    }
 
-// Открытие окна новой записи на свободный слот
-window.openBookingModal = function(time, post) {
-  const dateStr = dateInput.value;
-  if (isSlotPast(dateStr, time)) {
-    alert('Нельзя записать на прошедшее время.');
-    if (typeof renderSchedule === 'function') renderSchedule();
-    return;
-  }
+    const mainId = editingId || String(Date.now());
+    const carVal = document.getElementById('carModel').value.trim();
+    const nameVal = document.getElementById('clientName').value.trim();
+    const phoneVal = document.getElementById('clientPhone').value.trim();
+    const totalVal = totalEl ? Number(totalEl.value) : 0;
 
-  const editIdEl = document.getElementById('editId');
-  const modalTitle = document.querySelector('.modal-head h2');
-  const submitBtn = document.getElementById('submitBtn') || bookingForm.querySelector('button[type="submit"]');
-
-  if (editIdEl) editIdEl.value = '';
-  if (modalTitle) modalTitle.textContent = 'Запись клиента';
-  if (submitBtn) submitBtn.textContent = 'Записать на этот слот';
-  if (moveControls) moveControls.style.display = 'none';
-
-  formTime.value = time;
-  formPost.value = post;
-  slotBanner.textContent = 'Дата: ' + dateStr + ' • Время: ' + time + ' • Пост №' + post;
-
-  document.getElementById('carModel').value = '';
-  document.getElementById('clientName').value = '';
-  document.getElementById('clientPhone').value = '';
-  if (extraServiceEl) extraServiceEl.value = '';
-  resetWheelSelection();
-
-  refreshDur60ForTarget(null);
-  setDuration(30);
-
-  modalBackdrop.classList.add('open');
-  document.getElementById('carModel').focus();
-};
-bookingForm.addEventListener('submit', function(e) {
-  e.preventDefault();
-  e.stopImmediatePropagation();
-
-  const editIdEl = document.getElementById('editId');
-  const editingId = editIdEl ? editIdEl.value : '';
-
-  const targetDate = (editingId && moveDateEl) ? moveDateEl.value : dateInput.value;
-  const targetTime = (editingId && moveTimeEl) ? moveTimeEl.value : formTime.value;
-  const targetPost = (editingId && movePostEl) ? movePostEl.value : formPost.value;
-  const nextTime = addMinutes(targetTime, 30);
-
-  if (!editingId && isSlotPast(targetDate, targetTime)) {
-    alert('Это время уже прошло.');
-    modalBackdrop.classList.remove('open');
-    if (typeof renderSchedule === 'function') renderSchedule();
-    return;
-  }
-
-  let all = loadBookings();
-  const existing = editingId ? all.find(function(b) { return b.id === editingId; }) : null;
-  const wasDone = existing ? Boolean(existing.done) : false;
-
-  const rest = editingId
-    ? all.filter(function(b) { return String(b.id) !== String(editingId) && String(b.parentId) !== String(editingId); })
-    : all;
-
-  const isFirstBusy = rest.some(function(b) {
-    return b.date === targetDate && b.time === targetTime && String(b.post) === String(targetPost);
-  });
-  const isSecondBusy = selectedDuration === 60 && rest.some(function(b) {
-    return b.date === targetDate && b.time === nextTime && String(b.post) === String(targetPost);
-  });
-
-  if (isFirstBusy || isSecondBusy) {
-    alert('Выбранное время на Посту №' + targetPost + ' уже занято!');
-    return;
-  }
-
-  const sizeIdx = Number(wheelSizeEl.value);
-  const hasTires = sizeIdx >= 0 && PRICE_LIST[sizeIdx];
-  const radiusLabel = hasTires ? PRICE_LIST[sizeIdx].size : 'Сервис';
-
-  const services = [];
-  if (hasTires && selectedType) {
-    services.push('Комплекс (' + TYPE_NAMES[selectedType] + ')');
-  }
-  if (extraServiceEl && extraServiceEl.value) {
-    services.push(extraServiceEl.value);
-  }
-  if (!services.length) {
-    services.push('Без уточнения услуг');
-  }
-
-  const mainId = editingId || String(Date.now());
-  const carVal = document.getElementById('carModel').value.trim();
-  const nameVal = document.getElementById('clientName').value.trim();
-  const phoneVal = document.getElementById('clientPhone').value.trim();
-  const totalVal = totalEl ? Number(totalEl.value) : 0;
-
-  rest.push({
-    id: mainId,
-    date: targetDate,
-    time: targetTime,
-    post: targetPost,
-    duration: selectedDuration,
-    wheelType: hasTires ? selectedType : '',
-    radius: radiusLabel,
-    car: carVal,
-    name: nameVal,
-    phone: phoneVal,
-    services: services,
-    total: totalVal,
-    done: wasDone
-  });
-
-  if (selectedDuration === 60) {
     rest.push({
-      id: mainId + '_2',
-      parentId: mainId,
-      isContinuation: true,
+      id: mainId,
       date: targetDate,
-      time: nextTime,
+      time: targetTime,
       post: targetPost,
-      duration: 60,
+      duration: selectedDuration,
       wheelType: hasTires ? selectedType : '',
       radius: radiusLabel,
       car: carVal,
       name: nameVal,
       phone: phoneVal,
       services: services,
-      total: 0,
+      total: totalVal,
       done: wasDone
     });
-  }
 
-  saveBookings(rest);
-  if (editIdEl) editIdEl.value = '';
-  dateInput.value = targetDate;
-  modalBackdrop.classList.remove('open');
-  if (typeof renderSchedule === 'function') renderSchedule();
-});
+    if (selectedDuration === 60) {
+      rest.push({
+        id: mainId + '_2',
+        parentId: mainId,
+        isContinuation: true,
+        date: targetDate,
+        time: nextTime,
+        post: targetPost,
+        duration: 60,
+        wheelType: hasTires ? selectedType : '',
+        radius: radiusLabel,
+        car: carVal,
+        name: nameVal,
+        phone: phoneVal,
+        services: services,
+        total: 0,
+        done: wasDone
+      });
+    }
 
-// Клик по занятому слоту — открыть редактирование этой записи
-if (scheduleBody) {
-  scheduleBody.addEventListener('click', function(e) {
-    if (e.target.closest('button')) return;
-    const card = e.target.closest('.busy-slot, .cont-slot');
-    if (!card) return;
+    saveBookings(rest);
+    if (editIdEl) editIdEl.value = '';
+    dateInput.value = targetDate;
+    modalBackdrop.classList.remove('open');
+    if (typeof renderSchedule === 'function') renderSchedule();
+  });
 
-    const row = card.closest('.schedule-row');
-    const time = row.querySelector('.time-cell').textContent.trim();
-    const post = Array.from(row.querySelectorAll('.slot-cell')).indexOf(card.parentElement) === 0 ? '1' : '2';
+  // Клик по занятому слоту — открыть редактирование этой записи
+  if (scheduleBody) {
+    scheduleBody.addEventListener('click', function(e) {
+      if (e.target.closest('button')) return;
+      const card = e.target.closest('.busy-slot, .cont-slot');
+      if (!card) return;
 
-    const found = loadBookings().find(function(b) {
-      return b.date === dateInput.value && b.time === time && String(b.post) === post;
-    });
-          if (found) {
+      const row = card.closest('.schedule-row');
+      const time = row.querySelector('.time-cell').textContent.trim();
+      const post = Array.from(row.querySelectorAll('.slot-cell')).indexOf(card.parentElement) === 0 ? '1' : '2';
+
+      const found = loadBookings().find(function(b) {
+        return b.date === dateInput.value && b.time === time && String(b.post) === post;
+      });
+      if (found) {
         window.openEditModal(found.isContinuation ? found.parentId : found.id);
       }
     });
   }
 })();
+// --- ДЕТАЛЬНЫЙ КАЛЬКУЛЯТОР ЦЕН И ДОП. РАБОТ ---
+(function() {
+  const DETAILED_PRICES = [
+    { size: 'R 12, 13, 14', steel:, alloy:, rf: null },
+    { size: 'R 15', steel:, alloy:, rf: null },
+    { size: 'R 16', steel:, alloy:, rf: null },
+    { size: 'R 15, 16 SUV, Паркетник после 215/65 R16', steel:, alloy:, rf: null },
+    { size: 'R 17', steel:, alloy:, rf: [195, 195, 240, 195] },
+    { size: 'R 17 Паркетник после 215/60 R17', steel:, alloy:, rf: null },
+    { size: 'R 17 SUV', steel:, alloy:, rf: null },
+    { size: 'R 18', steel: null, alloy:, rf: [220, 220, 265, 220] },
+    { size: 'R 18 Паркетник', steel: null, alloy:, rf: [240, 240, 280, 240] },
+    { size: 'R 18 SUV', steel: null, alloy:, rf: [240, 240, 280, 240] },
+    { size: 'R 19', steel: null, alloy:, rf: [255, 255, 285, 255] },
+    { size: 'R 19 Паркетник, SUV', steel: null, alloy:, rf: null },
+    { size: 'УАЗ, Газель', steel:, alloy:, rf: null },
+    { size: 'R 20', steel: null, alloy:, rf: [270, 270, 330, 280] },
+    { size: 'R 21', steel: null, alloy:, rf: [280, 280, 350, 290] },
+    { size: 'R 22', steel: null, alloy:, rf: null },
+    { size: 'R 23', steel: null, alloy:, rf: null }
+  ];
+
+  const EXTRA_WORKS = [
+    { name: 'Балансировка чёрными грузами (1 колесо)', price: 200 },
+    { name: 'Обработка ступицы медной смазкой (1 шт.)', price: 100 },
+    { name: 'Съём секретки экстрактором (1 шт.)', price: 300 },
+    { name: 'Балансировка на шпильках + (1 шт.)', price: 100 },
+    { name: 'Ремонт бескамерной шины — жгут', price: 250 },
+    { name: 'Ремонт протектора простой — латка', price: 600 },
+    { name: 'Ремонт камерного колеса — камера', price: 250 },
+    { name: 'Ремонт бокового пореза — мелкий', price: 900 },
+    { name: 'Ремонт бокового пореза — средний', price: 1200 },
+    { name: 'Ремонт бокового пореза — сложный', price: 1500 },
+    { name: 'Герметизация бортов R12–14 (1 сторона)', price: 100 },
+    { name: 'Герметизация бортов R15–16 (1 сторона)', price: 130 },
+    { name: 'Герметизация бортов R17+ (1 сторона)', price: 150 },
+    { name: 'Зачистка диска (1 сторона)', price: 150 },
+    { name: 'Установка датчика давления (1 шт.)', price: 100 },
+    { name: 'Диагностика колеса (1 шт.)', price: 100 }
+  ];
+
+  const TYPE_MAP = { stamp: 'steel', alloy: 'alloy', runflat: 'rf' };
+  const TYPE_RU = { stamp: 'Штамп.', alloy: 'Литые', runflat: 'RunFlat' };
+
+  let calcMode = 'full';
+  let addedExtras = [];
+  let studsQty = 0;
+
+  // Очищаем и заново строим список выбора размеров колёс
+  wheelSizeEl.innerHTML = '<option value="-1">— Без шиномонтажа —</option>';
+  DETAILED_PRICES.forEach(function(item, idx) {
+    const opt = document.createElement('option');
+    opt.value = String(idx);
+    opt.textContent = item.size;
+    wheelSizeEl.appendChild(opt);
+  });
+  const wheelTypesContainer = document.getElementById('wheelTypes');
+  const calcBox = document.createElement('div');
+  calcBox.id = 'inlineCalcBox';
+  calcBox.style.cssText = 'margin:10px 0; padding:10px; background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; font-size:13px;';
+  calcBox.innerHTML =
+    '<div id="calcModesRow" style="display:none; margin-bottom:10px;">' +
+      '<div style="font-weight:600; margin-bottom:5px; color:#334155;">Объём работ (за 4 колеса):</div>' +
+      '<div style="display:grid; grid-template-columns:1fr 1fr; gap:5px;" id="calcModeBtns">' +
+        '<button type="button" class="cm-btn active" data-mode="full" style="grid-column: 1 / -1; padding:6px; border:1px solid #cbd5e1; border-radius:6px; background:#fff; cursor:pointer; text-align:center;">' +
+          '<div style="font-weight:600;">Полный комплекс</div>' +
+          '<div class="cm-price" style="font-size:12px; color:#0f172a;">0 ₽</div>' +
+        '</button>' +
+        '<button type="button" class="cm-btn" data-mode="mon_bal_rem" style="padding:6px; border:1px solid #cbd5e1; border-radius:6px; background:#fff; cursor:pointer; text-align:left;">' +
+          '<div style="font-weight:600;">Монтаж + Баланс. + Сн./уст.</div>' +
+          '<div class="cm-price" style="font-size:12px; color:#0f172a;">0 ₽</div>' +
+        '</button>' +
+        '<button type="button" class="cm-btn" data-mode="bal_rem" style="padding:6px; border:1px solid #cbd5e1; border-radius:6px; background:#fff; cursor:pointer; text-align:left;">' +
+          '<div style="font-weight:600;">Баланс. + Сн./уст.</div>' +
+          '<div class="cm-price" style="font-size:12px; color:#0f172a;">0 ₽</div>' +
+        '</button>' +
+        '<button type="button" class="cm-btn" data-mode="mon_bal" style="padding:6px; border:1px solid #cbd5e1; border-radius:6px; background:#fff; cursor:pointer; text-align:left;">' +
+          '<div style="font-weight:600;">Монтаж + Баланс.</div>' +
+          '<div class="cm-price" style="font-size:12px; color:#0f172a;">0 ₽</div>' +
+        '</button>' +
+        '<button type="button" class="cm-btn" data-mode="bal_only" style="padding:6px; border:1px solid #cbd5e1; border-radius:6px; background:#fff; cursor:pointer; text-align:left;">' +
+          '<div style="font-weight:600;">Только балансировка</div>' +
+          '<div class="cm-price" style="font-size:12px; color:#0f172a;">0 ₽</div>' +
+        '</button>' +
+      '</div>' +
+    '</div>' +
+    '<div style="font-weight:600; margin-bottom:5px; color:#334155;">Доп. работы (ремонт, герметизация):</div>' +
+    '<div style="display:flex; gap:5px; margin-bottom:6px;">' +
+      '<select id="modalExtraSel" style="flex:1; padding:6px; border:1px solid #cbd5e1; border-radius:6px; font-size:13px;"></select>' +
+      '<button type="button" id="modalAddExtraBtn" style="padding:6px 10px; background:#2563eb; color:#fff; border:none; border-radius:6px; cursor:pointer; font-weight:600;">+ Добавить</button>' +
+    '</div>' +
+    '<div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:6px; padding:5px 8px; background:#fff; border:1px solid #e2e8f0; border-radius:6px;">' +
+      '<span>Дошиповка (17 ₽/шип):</span>' +
+      '<div style="display:flex; align-items:center; gap:6px;">' +
+        '<input type="number" id="modalStudsQty" min="0" value="0" style="width:65px; padding:4px; border:1px solid #cbd5e1; border-radius:4px; text-align:center;">' +
+        '<strong id="modalStudsSum" style="min-width:55px; text-align:right;">0 ₽</strong>' +
+      '</div>' +
+    '</div>' +
+    '<div id="modalReceiptList" style="display:flex; flex-direction:column; gap:4px; margin-top:6px;"></div>';
+
+  if (wheelTypesContainer && wheelTypesContainer.parentNode) {
+    wheelTypesContainer.parentNode.insertBefore(calcBox, wheelTypesContainer.nextSibling);
+  }
+
+  function getBaseCalc() {
+    const idx = Number(wheelSizeEl.value);
+    if (idx < 0 || !DETAILED_PRICES[idx]) return null;
+    const item = DETAILED_PRICES[idx];
+    const key = TYPE_MAP[selectedType];
+    const p = key ? item[key] : null;
+    if (!p) return null;
+
+    const dem = p[0], mon = p[1], bal = p[2], rem = p[3];
+    const sums = {
+      full: (dem + mon + bal + rem) * 4,
+      mon_bal_rem: (mon + bal + rem) * 4,
+      bal_rem: (bal + rem) * 4,
+      mon_bal: (mon + bal) * 4,
+      bal_only: bal * 4
+    };
+    const names = {
+      full: 'Ко Комплекс 4 кол.',
+      mon_bal_rem: 'Монтаж+Баланс.+Сн./уст. 4 кол.',
+      bal_rem: 'Баланс.+Сн./уст. 4 кол.',
+      mon_bal: 'Монтаж+Баланс. 4 кол.',
+      bal_only: 'Балансировка 4 кол.'
+    };
+    return { item: item, sums: sums, currentSum: sums[calcMode], currentLabel: names[calcMode] };
+  }
+
+  function recalcModalTotal() {
+    const idx = Number(wheelSizeEl.value);
+    const modesRow = document.getElementById('calcModesRow');
+
+    if (idx < 0 || !DETAILED_PRICES[idx]) {
+      if (modesRow) modesRow.style.display = 'none';
+      ['stamp', 'alloy', 'runflat'].forEach(function(t) {
+        const btn = document.querySelector('#wheelTypes .wt-btn[data-type="' + t + '"]');
+        const span = document.getElementById('p-' + t);
+        if (btn) { btn.disabled = true; btn.classList.remove('active'); }
+        if (span) span.textContent = '—';
+      });
+    } else {
+      const item = DETAILED_PRICES[idx];
+      ['stamp', 'alloy', 'runflat'].forEach(function(t) {
+        const btn = document.querySelector('#wheelTypes .wt-btn[data-type="' + t + '"]');
+        const span = document.getElementById('p-' + t);
+        const arr = item[TYPE_MAP[t]];
+        if (span) span.textContent = '';
+        if (btn) btn.disabled = !arr;
+      });
+
+      if (!selectedType || !item[TYPE_MAP[selectedType]]) {
+        selectedType = item.alloy ? 'alloy' : (item.steel ? 'stamp' : 'runflat');
+      }
+
+      if (wtButtons) {
+        wtButtons.forEach(function(b) {
+          b.classList.toggle('active', b.dataset.type === selectedType);
+        });
+      }
+
+      const base = getBaseCalc();
+      if (base && modesRow) {
+        modesRow.style.display = 'block';
+        document.querySelectorAll('#calcModeBtns .cm-btn').forEach(function(btn) {
+          const m = btn.dataset.mode;
+          const isAct = m === calcMode;
+          btn.style.borderColor = isAct ? '#2563eb' : '#cbd5e1';
+          btn.style.background = isAct ? '#eff6ff' : '#fff';
+          const prEl = btn.querySelector('.cm-price');
+          if (prEl) prEl.textContent = base.sums[m].toLocaleString('ru-RU') + ' ₽';
+        });
+      }
+    }
+
+    const receiptEl = document.getElementById('modalReceiptList');
+    let extrasSum = 0;
+    if (receiptEl) {
+      const htmlLines = addedExtras.map(function(ex, i) {
+        const rowSum = ex.price * ex.qty;
+        extrasSum += rowSum;
+        return (
+          '<div style="display:flex; justify-content:space-between; align-items:center; background:#fff; padding:4px 8px; border:1px solid #e2e8f0; border-radius:5px;">' +
+            '<span style="flex:1; padding-right:6px;">' + ex.name + ' × ' + ex.qty + '</span>' +
+            '<span style="white-space:nowrap;">' +
+              '<button type="button" data-act="dec" data-idx="' + i + '" style="padding:0 6px; cursor:pointer;">−</button> ' +
+              '<button type="button" data-act="inc" data-idx="' + i + '" style="padding:0 6px; cursor:pointer;">+</button>' +
+              '<strong style="margin:0 6px;">' + rowSum.toLocaleString('ru-RU') + ' ₽</strong>' +
+              '<button type="button" data-act="del" data-idx="' + i + '" style="color:#dc2626; border:none; background:none; cursor:pointer; font-weight:bold;">×</button>' +
+            '</span>' +
+          '</div>'
+        );
+      });
+      receiptEl.innerHTML = htmlLines.join('');
+    }
+
+    const studsTotal = studsQty * 17;
+    const studsSumEl = document.getElementById('modalStudsSum');
+    if (studsSumEl) studsSumEl.textContent = studsTotal.toLocaleString('ru-RU') + ' ₽';
+
+    const baseInfo = getBaseCalc();
+    const baseSum = baseInfo ? baseInfo.currentSum : 0;
+    if (totalEl) totalEl.value = baseSum + extrasSum + studsTotal;
+  }
+
+  wheelSizeEl.addEventListener('change', function(e) {
+    e.stopImmediatePropagation();
+    if (wheelSizeEl.value === '-1') selectedType = '';
+    recalcModalTotal();
+  }, true);
+
+  if (wtButtons) {
+    wtButtons.forEach(function(btn) {
+      btn.addEventListener('click', function(e) {
+        e.stopImmediatePropagation();
+        if (btn.disabled) return;
+        selectedType = btn.dataset.type;
+        recalcModalTotal();
+      }, true);
+    });
+  }
+
+  const modeBtnsRow = document.getElementById('calcModeBtns');
+  if (modeBtnsRow) {
+    modeBtnsRow.addEventListener('click', function(e) {
+      const btn = e.target.closest('.cm-btn');
+      if (!btn) return;
+      calcMode = btn.dataset.mode;
+      recalcModalTotal();
+    });
+  }
+
+  const addExtraBtn = document.getElementById('modalAddExtraBtn');
+  if (addExtraBtn) {
+    addExtraBtn.addEventListener('click', function() {
+      const item = EXTRA_WORKS[Number(modalExtraSel.value)];
+      const found = addedExtras.find(function(x) { return x.name === item.name; });
+      if (found) found.qty += 1;
+      else addedExtras.push({ name: item.name, price: item.price, qty: 1 });
+      recalcModalTotal();
+    });
+  }
+
+  const receiptListEl = document.getElementById('modalReceiptList');
+  if (receiptListEl) {
+    receiptListEl.addEventListener('click', function(e) {
+      const btn = e.target.closest('button[data-act]');
+      if (!btn) return;
+      const idx = Number(btn.dataset.idx);
+      const act = btn.dataset.act;
+      if (act === 'inc') addedExtras[idx].qty += 1;
+      if (act === 'dec') {
+        addedExtras[idx].qty -= 1;
+        if (addedExtras[idx].qty <= 0) addedExtras.splice(idx, 1);
+      }
+      if (act === 'del') addedExtras.splice(idx, 1);
+      recalcModalTotal();
+    });
+  }
+
+  const studsQtyInput = document.getElementById('modalStudsQty');
+  if (studsQtyInput) {

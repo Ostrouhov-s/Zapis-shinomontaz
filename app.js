@@ -135,8 +135,10 @@ async function loadBookingsFromGitHub() {
 
     const data = await response.json();
     currentFileSha = data.sha;
-    // Декодируем обычный Base64 от GitHub API
-    const decodedText = atob(data.content);
+    // Декодируем Base64 от GitHub API с правильной поддержкой русского языка (UTF-8)
+    const decodedText = decodeURIComponent(atob(data.content).split('').map(function(c) {
+      return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
+    }).join(''));
     globalBookingsCache = JSON.parse(decodedText || '[]');
     renderSchedule();
 // Возвращаем кэш для калькулятора и проверок переноса

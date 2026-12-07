@@ -139,6 +139,11 @@ async function loadBookingsFromGitHub() {
     const decodedText = atob(data.content);
     globalBookingsCache = JSON.parse(decodedText || '[]');
     renderSchedule();
+// Возвращаем кэш для калькулятора и проверок переноса
+function loadBookings() {
+  return globalBookingsCache;
+}
+
   } catch (err) {
     console.error('Ошибка загрузки базы:', err);
     showError('Не удалось загрузить базу бронирований. Проверьте интернет и токен.');

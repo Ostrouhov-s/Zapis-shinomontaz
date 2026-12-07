@@ -98,7 +98,7 @@ if (moveDateEl) {
 }
 
 if (moveTimeEl) {
-  moveTimeEl.addeventListener('change', function() {
+  moveTimeEl.addEventListener('change', function() {
     formTime.value = moveTimeEl.value;
     const editIdEl = document.getElementById('editId');
     refreshDur60ForTarget(editIdEl ? editIdEl.value : '');

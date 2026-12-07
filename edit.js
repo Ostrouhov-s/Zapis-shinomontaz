@@ -521,8 +521,219 @@
 
     const receiptEl = document.getElementById('modalReceiptList');
     let extrasSum = 0;
-    if (receiptEl) {
-      const htmlLines = addedExtras.map(function(ex, i) {
-        const rowSum = ex.price * ex.qty;
-        extrasSum += rowSum;
-        return (
+              '<div style="display:flex; justify-content:space-between; align-items:center; background:#fff; padding:4px 8px; border:1px solid #e2e8f0; border-radius:5px;">' +
+            '<span style="flex:1; padding-right:6px;">' + ex.name + ' × ' + ex.qty + '</span>' +
+            '<span style="white-space:nowrap;">' +
+              '<button type="button" data-act="dec" data-idx="' + i + '" style="padding:0 6px; cursor:pointer;">−</button> ' +
+              '<button type="button" data-act="inc" data-idx="' + i + '" style="padding:0 6px; cursor:pointer;">+</button>' +
+              '<strong style="margin:0 6px;">' + rowSum.toLocaleString('ru-RU') + ' ₽</strong>' +
+              '<button type="button" data-act="del" data-idx="' + i + '" style="color:#dc2626; border:none; background:none; cursor:pointer; font-weight:bold;">×</button>' +
+            '</span>' +
+          '</div>'
+        );
+      });
+      receiptEl.innerHTML = htmlLines.join('');
+    }
+
+    const studsTotal = studsQty * 17;
+    const studsSumEl = document.getElementById('modalStudsSum');
+    if (studsSumEl) studsSumEl.textContent = studsTotal.toLocaleString('ru-RU') + ' ₽';
+
+    const baseInfo = getBaseCalc();
+    const baseSum = baseInfo ? baseInfo.currentSum : 0;
+    if (totalEl) totalEl.value = baseSum + extrasSum + studsTotal;
+  }
+
+  wheelSizeEl.addEventListener('change', function(e) {
+    e.stopImmediatePropagation();
+    if (wheelSizeEl.value === '-1') selectedType = '';
+    recalcModalTotal();
+  }, true);
+
+  if (wtButtons) {
+    wtButtons.forEach(function(btn) {
+      btn.addEventListener('click', function(e) {
+        e.stopImmediatePropagation();
+        if (btn.disabled) return;
+        selectedType = btn.dataset.type;
+        recalcModalTotal();
+      }, true);
+    });
+  }
+
+  const modeBtnsRow = document.getElementById('calcModeBtns');
+  if (modeBtnsRow) {
+    modeBtnsRow.addEventListener('click', function(e) {
+      const btn = e.target.closest('.cm-btn');
+      if (!btn) return;
+      calcMode = btn.dataset.mode;
+      recalcModalTotal();
+    });
+  }
+
+  const addExtraBtn = document.getElementById('modalAddExtraBtn');
+  if (addExtraBtn) {
+    addExtraBtn.addEventListener('click', function() {
+      const item = EXTRA_WORKS[Number(modalExtraSel.value)];
+      const found = addedExtras.find(function(x) { return x.name === item.name; });
+      if (found) found.qty += 1;
+      else addedExtras.push({ name: item.name, price: item.price, qty: 1 });
+      recalcModalTotal();
+    });
+  }
+
+  const receiptListEl = document.getElementById('modalReceiptList');
+  if (receiptListEl) {
+    receiptListEl.addEventListener('click', function(e) {
+      const btn = e.target.closest('button[data-act]');
+      if (!btn) return;
+      const idx = Number(btn.dataset.idx);
+      const act = btn.dataset.act;
+      if (act === 'inc') addedExtras[idx].qty += 1;
+      if (act === 'dec') {
+        addedExtras[idx].qty -= 1;
+        if (addedExtras[idx].qty <= 0) addedExtras.splice(idx, 1);
+      }
+      if (act === 'del') addedExtras.splice(idx, 1);
+      recalcModalTotal();
+    });
+  }
+
+  const studsQtyInput = document.getElementById('modalStudsQty');
+  if (studsQtyInput) {
+    studsQtyInput.addEventListener('input', function(e) {
+      studsQty = Math.max(0, Number(e.target.value) || 0);
+      recalcModalTotal();
+    });
+  }
+
+  const prevOpenBooking = window.openBookingModal;
+  window.openBookingModal = function(time, post) {
+    calcMode = 'full';
+    addedExtras = [];
+    studsQty = 0;
+    const studsInput = document.getElementById('modalStudsQty');
+    if (studsInput) studsInput.value = '0';
+    prevOpenBooking(time, post);
+    wheelSizeEl.value = '-1';
+    selectedType = '';
+    recalcModalTotal();
+  };
+
+  const prevOpenEdit = window.openEditModal;
+  window.openEditModal = function(id) {
+    const booking = loadBookings().find(function(b) { return b.id === id; });
+    calcMode = (booking && booking.calcMode) ? booking.calcMode : 'full';
+    addedExtras = (booking && booking.addedExtras) ? JSON.parse(JSON.stringify(booking.addedExtras)) : [];
+    studsQty = (booking && booking.studsQty) ? Number(booking.studsQty) : 0;
+    const studsInput = document.getElementById('modalStudsQty');
+    if (studsInput) studsInput.value = String(studsQty);
+
+    prevOpenEdit(id);
+
+    if (booking) {
+      const idx = DETAILED_PRICES.findIndex(function(p) { return p.size === booking.radius; });
+      if (idx >= 0) {
+        wheelSizeEl.value = String(idx);
+        selectedType = booking.wheelType || 'alloy';
+      } else {
+        wheelSizeEl.value = '-1';
+        selectedType = '';
+      }
+      recalcModalTotal();
+      if (totalEl) totalEl.value = booking.total;
+    }
+  };
+
+  bookingForm.addEventListener('submit', function() {
+    setTimeout(function() {
+      const all = loadBookings();
+      if (!all.length) return;
+      const last = all[all.length - 1];
+      const targetId = last.parentId || last.id;
+
+      const baseInfo = getBaseCalc();
+      const servicesList = [];
+
+      if (baseInfo) {
+        servicesList.push(baseInfo.currentLabel + ' (' + TYPE_RU[selectedType] + ')');
+      }
+      if (extraServiceEl && extraServiceEl.value) {
+        servicesList.push(extraServiceEl.value);
+      }
+      addedExtras.forEach(function(ex) {
+        servicesList.push(ex.name + (ex.qty > 1 ? ' ×' + ex.qty : ''));
+      });
+      if (studsQty > 0) {
+        servicesList.push('Дошиповка (' + studsQty + ' шт.)');
+      }
+      if (!servicesList.length) {
+        servicesList.push('Без уточнения услуг');
+      }
+
+      const radiusLabel = baseInfo ? baseInfo.item.size : 'Сервис';
+
+      all.forEach(function(b) {
+        if (b.id === targetId || b.parentId === targetId) {
+          b.radius = radiusLabel;
+          b.services = servicesList;
+          b.calcMode = calcMode;
+          b.addedExtras = addedExtras;
+          b.studsQty = studsQty;
+        }
+      });
+
+      saveBookings(all);
+      if (typeof renderSchedule === 'function') renderSchedule();
+    }, 0);
+  });
+})();
+
+// --- КОРРЕКЦИЯ СТИЛЕЙ И ГРУППИРОВКА ФОРМЫ ---
+(function() {
+  const style = document.createElement('style');
+  style.textContent =
+    '#modalBackdrop { align-items: flex-start !important; overflow-y: auto !important; padding: 20px 10px !important; }' +
+    '#modalBackdrop > div { max-height: none !important; height: auto !important; overflow: visible !important; margin: auto !important; }' +
+    '#bookingForm { max-height: none !important; height: auto !important; overflow: visible !important; }';
+  document.head.appendChild(style);
+})();
+
+(function() {
+  const form = document.getElementById('bookingForm');
+  if (!form) return;
+
+  const sizeField = document.getElementById('wheelSize')?.closest('.field');
+  const typesField = document.getElementById('wheelTypes')?.closest('.field');
+  const calcBox = document.getElementById('inlineCalcBox');
+  const serviceField = document.getElementById('extraService')?.closest('.field');
+  const carField = document.getElementById('carModel')?.closest('.field');
+  const clientGrid = document.getElementById('clientName')?.closest('.grid-2');
+
+  function wrapInCard(elements, bg, border) {
+    const valid = elements.filter(Boolean);
+    if (!valid.length) return;
+    const card = document.createElement('div');
+    card.style.cssText =
+      'background:' + bg + '; border:1px solid ' + border + '; border-radius:10px; padding:10px 12px; margin-bottom:10px;';
+    valid[0].parentNode.insertBefore(card, valid[0]);
+    valid.forEach(function(el) {
+      card.appendChild(el);
+    });
+    const last = valid[valid.length - 1];
+    if (last) last.style.marginBottom = '0';
+  }
+
+  wrapInCard([sizeField, typesField, calcBox], '#f8fafc', '#cbd5e1');
+  if (calcBox) {
+    calcBox.style.background = '#ffffff';
+    calcBox.style.marginBottom = '0';
+  }
+  wrapInCard([serviceField], '#f0f9ff', '#bae6fd');
+  wrapInCard([carField, clientGrid], '#f8fafc', '#cbd5e1');
+  if (clientGrid) {
+    clientGrid.querySelectorAll('.field').forEach(function(f) {
+      f.style.marginBottom = '0';
+    });
+  }
+})();

@@ -195,4 +195,83 @@ function saveBookings(list) {
 setInterval(loadBookingsFromGitHub, 15000);
 loadBookingsFromGitHub();
 
+// Генерация временных слотов для расписания с учетом дня недели
+function getSlotsForDate(dateStr) {
+  const d = parseDateStr(dateStr);
+  const dayIdx = d.getDay();
+  
+  // Определяем время работы: Вс (0) 10:00-18:00, остальные дни 09:00-19:00
+  let startHour = 9;
+  let endHour = 19;
+  if (dayIdx === 0) {
+    startHour = 10;
+    endHour = 18;
+  }
+
+  const slots = [];
+  let current = String(startHour).padStart(2, '0') + ':00';
+  const endStr = String(endHour).padStart(2, '0') + ':00';
+
+  while (current < endStr) {
+    slots.push(current);
+    current = addMinutes(current, 30);
+  }
+  return slots;
+}
+
+// Функция рендеринга таблицы расписания
+function renderSchedule() {
+  if (!scheduleBody) return;
+  const dateStr = dateInput.value;
+  
+  // Обновляем текстовый день недели в шапке
+  if (dayLabel) {
+    const d = parseDateStr(dateStr);
+    dayLabel.textContent = DAYS_RU[d.getDay()];
+  }
+
+  const slots = getSlotsForDate(dateStr);
+  const bookings = loadBookings();
+
+  let html = '';
+  slots.forEach(function(time) {
+    // Ищем, есть ли записи на этот слот для Поста 1 и Поста 2
+    const b1 = bookings.find(b => b.date === dateStr && b.time === time && String(b.post) === '1');
+    const b2 = bookings.find(b => b.date === dateStr && b.time === time && String(b.post) === '2');
+
+    html += `<div class="schedule-row">`;
+    html += `  <div class="time-cell">${time}</div>`;
+
+    // Ячейка Поста 1
+    html += `  <div class="slot-cell">`;
+    if (b1) {
+      const isCont = b1.isContinuation ? 'cont-slot' : 'busy-slot';
+      const text = b1.isContinuation ? '...' : `${b1.car || 'Авто'} (${b1.radius})`;
+      html += `    <div class="${isCont}" data-id="${b1.id}">${text}</div>`;
+    } else {
+      html += `    <div class="free-slot" onclick="window.openBookingModal('${time}', '1')">Свободно</div>`;
+    }
+    html += `  </div>`;
+
+    // Ячейка Поста 2
+    html += `  <div class="slot-cell">`;
+    if (b2) {
+      const isCont = b2.isContinuation ? 'cont-slot' : 'busy-slot';
+      const text = b2.isContinuation ? '...' : `${b2.car || 'Авто'} (${b2.radius})`;
+      html += `    <div class="${isCont}" data-id="${b2.id}">${text}</div>`;
+    } else {
+      html += `    <div class="free-slot" onclick="window.openBookingModal('${time}', '2')">Свободно</div>`;
+    }
+    html += `  </div>`;
+
+    html += `</div>`;
+  });
+
+  scheduleBody.innerHTML = html;
+}
+
+// Принудительно вызываем рендер при изменении даты в календаре
+if (dateInput) {
+  dateInput.addEventListener('change', renderSchedule);
+}
 

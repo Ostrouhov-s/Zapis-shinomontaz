@@ -100,6 +100,7 @@ function loadBookingsFromGitHub() {
   const filename = 'db_' + branch + '.json';
   const url = `https://github.com{GH_USER}/${GH_REPO}/contents/${filename}`;
 
+
   fetch(url, {
     headers: { 'Authorization': `token ${GH_TOKEN}`, 'Accept': 'application/vnd.github.v3+json' }
   })
@@ -135,6 +136,7 @@ function saveBookings(list) {
   const branch = localStorage.getItem('tire_shop_current_branch') || 'rabochaya';
   const filename = 'db_' + branch + '.json';
   const url = `https://github.com{GH_USER}/${GH_REPO}/contents/${filename}`;
+
 
   globalBookingsCache = list;
 

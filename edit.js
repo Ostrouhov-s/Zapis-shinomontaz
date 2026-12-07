@@ -331,7 +331,7 @@
 })();
 // --- ДЕТАЛЬНЫЙ КАЛЬКУЛЯТОР ЦЕН И ДОП. РАБОТ ---
 (function() {
-   const DETAILED_PRICES = [
+     const DETAILED_PRICES = [
     { size: 'R 12, 13, 14', steel:, alloy:, rf: null },
     { size: 'R 15', steel:, alloy:, rf: null },
     { size: 'R 16', steel:, alloy:, rf: null },

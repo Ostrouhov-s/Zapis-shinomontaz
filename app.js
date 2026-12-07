@@ -88,8 +88,7 @@ if (dateInput) {
 }
 // --- СИНХРОНИЗАЦИЯ ЧЕРЕЗ GITHUB API ---
 const GH_USER = 'Ostrouhov-s';
-const GH_REPO = 'Zapis-shinomontaz'; 
-
+const GH_REPO = 'Zapis-shinomontaz';
 let globalBookingsCache = [];
 let currentFileSha = null; 
 

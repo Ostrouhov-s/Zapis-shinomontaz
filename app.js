@@ -87,9 +87,22 @@ function isSlotPast(dateStr, timeStr) {
 dateInput.value = toDateStr(new Date());
 
 // --- БЕСПЛАТНАЯ СИНХРОНИЗАЦИЯ ЧЕРЕЗ GITHUB API ---
-const GH_TOKEN = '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'; 
 const GH_USER = 'Ostrouhov-s';
 const GH_REPO = 'Zapis-shinomontazh';
+
+// Безопасное получение токена из localStorage
+function getGitHubToken() {
+  let token = localStorage.getItem('tire_shop_gh_token');
+  if (!token) {
+    token = prompt('Пожалуйста, введите ваш личный токен GitHub (ghp_...) для синхронизации базы данных:');
+    if (token) {
+      token = token.trim();
+      localStorage.setItem('tire_shop_gh_token', token);
+    }
+  }
+  return token;
+}
+
 
 let globalBookingsCache = [];
 let currentFileSha = null; 
@@ -101,9 +114,13 @@ function loadBookingsFromGitHub() {
   const url = `https://github.com{GH_USER}/${GH_REPO}/contents/${filename}`;
 
 
+    const token = getGitHubToken();
+  if (!token) return;
+
   fetch(url, {
-    headers: { 'Authorization': `token ${GH_TOKEN}`, 'Accept': 'application/vnd.github.v3+json' }
+    headers: { 'Authorization': `token ${token}`, 'Accept': 'application/vnd.github.v3+json' }
   })
+
   .then(response => {
     if (response.status === 404) {
       currentFileSha = null;
@@ -154,14 +171,18 @@ function saveBookings(list) {
     bodyData.sha = currentFileSha; 
   }
 
+  const token = getGitHubToken();
+  if (!token) return;
+
   fetch(url, {
     method: 'PUT',
     headers: {
-      'Authorization': `token ${GH_TOKEN}`,
+      'Authorization': `token ${token}`,
       'Content-Type': 'application/json'
     },
     body: JSON.stringify(bodyData)
   })
+
   .then(res => res.json())
   .then(data => {
     if (data && data.content) currentFileSha = data.content.sha;

@@ -335,7 +335,7 @@
 })();
 // --- ДЕТАЛЬНЫЙ КАЛЬКУЛЯТОР ЦЕН И ДОП. РАБОТ ---
 (function() {
-    const DETAILED_PRICES = [
+     const DETAILED_PRICES = [
     { size: 'R 12, 13, 14', steel: 0, alloy: 0, rf: null },
     { size: 'R 15', steel: 0, alloy: 0, rf: null },
     { size: 'R 16', steel: 0, alloy: 0, rf: null },
@@ -381,7 +381,6 @@
   let addedExtras = [];
   let studsQty = 0;
 
-  // Очищаем и заново строим список выбора размеров колёс
   wheelSizeEl.innerHTML = '<option value="-1">— Без шиномонтажа —</option>';
   DETAILED_PRICES.forEach(function(item, idx) {
     const opt = document.createElement('option');
@@ -389,6 +388,7 @@
     opt.textContent = item.size;
     wheelSizeEl.appendChild(opt);
   });
+
   const wheelTypesContainer = document.getElementById('wheelTypes');
   const calcBox = document.createElement('div');
   calcBox.id = 'inlineCalcBox';
@@ -437,6 +437,16 @@
     wheelTypesContainer.parentNode.insertBefore(calcBox, wheelTypesContainer.nextSibling);
   }
 
+  const modalExtraSel = document.getElementById('modalExtraSel');
+  if (modalExtraSel) {
+    EXTRA_WORKS.forEach(function(ex, i) {
+      const o = document.createElement('option');
+      o.value = String(i);
+      o.textContent = ex.name + ' — ' + ex.price + ' ₽';
+      modalExtraSel.appendChild(o);
+    });
+  }
+
   function getBaseCalc() {
     const idx = Number(wheelSizeEl.value);
     if (idx < 0 || !DETAILED_PRICES[idx]) return null;
@@ -454,7 +464,7 @@
       bal_only: bal * 4
     };
     const names = {
-      full: 'Ко Комплекс 4 кол.',
+      full: 'Комплекс 4 кол.',
       mon_bal_rem: 'Монтаж+Баланс.+Сн./уст. 4 кол.',
       bal_rem: 'Баланс.+Сн./уст. 4 кол.',
       mon_bal: 'Монтаж+Баланс. 4 кол.',
@@ -516,83 +526,3 @@
         const rowSum = ex.price * ex.qty;
         extrasSum += rowSum;
         return (
-          '<div style="display:flex; justify-content:space-between; align-items:center; background:#fff; padding:4px 8px; border:1px solid #e2e8f0; border-radius:5px;">' +
-            '<span style="flex:1; padding-right:6px;">' + ex.name + ' × ' + ex.qty + '</span>' +
-            '<span style="white-space:nowrap;">' +
-              '<button type="button" data-act="dec" data-idx="' + i + '" style="padding:0 6px; cursor:pointer;">−</button> ' +
-              '<button type="button" data-act="inc" data-idx="' + i + '" style="padding:0 6px; cursor:pointer;">+</button>' +
-              '<strong style="margin:0 6px;">' + rowSum.toLocaleString('ru-RU') + ' ₽</strong>' +
-              '<button type="button" data-act="del" data-idx="' + i + '" style="color:#dc2626; border:none; background:none; cursor:pointer; font-weight:bold;">×</button>' +
-            '</span>' +
-          '</div>'
-        );
-      });
-      receiptEl.innerHTML = htmlLines.join('');
-    }
-
-    const studsTotal = studsQty * 17;
-    const studsSumEl = document.getElementById('modalStudsSum');
-    if (studsSumEl) studsSumEl.textContent = studsTotal.toLocaleString('ru-RU') + ' ₽';
-
-    const baseInfo = getBaseCalc();
-    const baseSum = baseInfo ? baseInfo.currentSum : 0;
-    if (totalEl) totalEl.value = baseSum + extrasSum + studsTotal;
-  }
-
-  wheelSizeEl.addEventListener('change', function(e) {
-    e.stopImmediatePropagation();
-    if (wheelSizeEl.value === '-1') selectedType = '';
-    recalcModalTotal();
-  }, true);
-
-  if (wtButtons) {
-    wtButtons.forEach(function(btn) {
-      btn.addEventListener('click', function(e) {
-        e.stopImmediatePropagation();
-        if (btn.disabled) return;
-        selectedType = btn.dataset.type;
-        recalcModalTotal();
-      }, true);
-    });
-  }
-
-  const modeBtnsRow = document.getElementById('calcModeBtns');
-  if (modeBtnsRow) {
-    modeBtnsRow.addEventListener('click', function(e) {
-      const btn = e.target.closest('.cm-btn');
-      if (!btn) return;
-      calcMode = btn.dataset.mode;
-      recalcModalTotal();
-    });
-  }
-
-  const addExtraBtn = document.getElementById('modalAddExtraBtn');
-  if (addExtraBtn) {
-    addExtraBtn.addEventListener('click', function() {
-      const item = EXTRA_WORKS[Number(modalExtraSel.value)];
-      const found = addedExtras.find(function(x) { return x.name === item.name; });
-      if (found) found.qty += 1;
-      else addedExtras.push({ name: item.name, price: item.price, qty: 1 });
-      recalcModalTotal();
-    });
-  }
-
-  const receiptListEl = document.getElementById('modalReceiptList');
-  if (receiptListEl) {
-    receiptListEl.addEventListener('click', function(e) {
-      const btn = e.target.closest('button[data-act]');
-      if (!btn) return;
-      const idx = Number(btn.dataset.idx);
-      const act = btn.dataset.act;
-      if (act === 'inc') addedExtras[idx].qty += 1;
-      if (act === 'dec') {
-        addedExtras[idx].qty -= 1;
-        if (addedExtras[idx].qty <= 0) addedExtras.splice(idx, 1);
-      }
-      if (act === 'del') addedExtras.splice(idx, 1);
-      recalcModalTotal();
-    });
-  }
-
-  const studsQtyInput = document.getElementById('modalStudsQty');
-  if (studsQtyInput) {

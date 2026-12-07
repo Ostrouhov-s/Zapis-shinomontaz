@@ -325,8 +325,9 @@ if (scheduleBody) {
     const found = loadBookings().find(function(b) {
       return b.date === dateInput.value && b.time === time && String(b.post) === post;
     });
-    if (found) {
-      window.openEditModal(found.isContinuation ? found.parentId : found.id);
-    }
-  });
+          if (found) {
+        window.openEditModal(found.isContinuation ? found.parentId : found.id);
+      }
+    });
+  }
 })();

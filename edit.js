@@ -47,28 +47,28 @@
       selectedType = item && item.alloy !== null ? 'alloy' : (item && item.stamp !== null ? 'stamp' : 'runflat');
     }
   }, true);
+// Заполнение списка свободных слотов для перемещения записи
+function fillMoveTimes(dateStr, selectedTime) {
+  const editIdEl = document.getElementById('editId');
+  const ignoreId = editIdEl ? editIdEl.value : '';
+  const post = movePostEl.value || formPost.value;
+  const slots = getSlotsForDate(dateStr);
+  const all = loadBookings();
 
-  // Заполнение списка свободных слотов для перемещения записи
-  function fillMoveTimes(dateStr, selectedTime) {
-    const editIdEl = document.getElementById('editId');
-    const ignoreId = editIdEl ? editIdEl.value : '';
-    const post = movePostEl.value || formPost.value;
-    const slots = getSlotsForDate(dateStr);
-    const all = loadBookings();
-
-    const freeSlots = slots.filter(function(t) {
-      return !all.some(function(b) {
-        if (ignoreId && (String(b.id) === String(ignoreId) || String(b.parentId) === String(ignoreId))) {
-          return false;
-        }
-        return b.date === dateStr && String(b.post) === String(post) && b.time === t;
-      });
+  const freeSlots = slots.filter(function(t) {
+    return !all.some(function(b) {
+      if (ignoreId && (String(b.id) === String(ignoreId) || String(b.parentId) === String(ignoreId))) {
+        return false;
+      }
+      return b.date === dateStr && String(b.post) === String(post) && b.time === t;
     });
+  });
 
-    moveTimeEl.innerHTML = freeSlots.map(function(t) {
-      return '<option value="' + t + '"' + (t === selectedTime ? ' selected' : '') + '>' + t + '</option>';
-    }).join('');
-  }
+  moveTimeEl.innerHTML = freeSlots.map(function(t) {
+    return '<option value="' + t + '"' + (t === selectedTime ? ' selected' : '') + '>' + t + '</option>';
+  }).join('');
+}
+
 function refreshDur60ForTarget(ignoreId) {
   const targetDate = moveControls && moveControls.style.display !== 'none' ? moveDateEl.value : dateInput.value;
   const targetTime = moveControls && moveControls.style.display !== 'none' ? moveTimeEl.value : formTime.value;
@@ -98,7 +98,7 @@ if (moveDateEl) {
 }
 
 if (moveTimeEl) {
-  moveTimeEl.addEventListener('change', function() {
+  moveTimeEl.addeventListener('change', function() {
     formTime.value = moveTimeEl.value;
     const editIdEl = document.getElementById('editId');
     refreshDur60ForTarget(editIdEl ? editIdEl.value : '');
@@ -122,7 +122,6 @@ if (durButtons) {
     });
   });
 }
-
 // Открытие окна редактирования существующей записи
 window.openEditModal = function(id) {
   const all = loadBookings();

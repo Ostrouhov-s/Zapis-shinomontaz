@@ -266,3 +266,7 @@ document.getElementById('todayBtn')?.addEventListener('click', () => {
 // Автозагрузка базы каждые 15 секунд
 setInterval(loadBookingsFromGitHub, 15000);
 loadBookingsFromGitHub();
+// Возвращаем сохраненный кэш для проверок в калькуляторе
+function loadBookings() {
+  return globalBookingsCache;
+}

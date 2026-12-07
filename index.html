@@ -60,6 +60,98 @@
       .busy-slot { padding: 2px 6px; border-radius: 3px; gap: 0; }
       .busy-top { font-size: 10.5px; line-height: 1.2; }
     }
+/* Красивое адаптивное модальное окно поверх расписания */
+#modalBackdrop {
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  background: rgba(15, 23, 42, 0.4) !important; /* Полупрозрачный темный фон */
+  backdrop-filter: blur(8px) !important; /* Современное размытие заднего плана */
+  display: none !important; /* По умолчанию скрыто */
+  align-items: center !important;
+  justify-content: center !important;
+  z-index: 9999 !important;
+  padding: 16px !important;
+}
+
+/* Состояние окна при открытии */
+#modalBackdrop.open {
+  display: flex !important;
+}
+
+/* Контейнер самой формы внутри окна */
+#modalBackdrop > div {
+  background: #ffffff !important;
+  width: 100% !important;
+  max-width: 500px !important; /* Компактная аккуратная ширина */
+  border-radius: 16px !important; /* Скругленные углы */
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25) !important; /* Объемная тень */
+  border: 1px solid #e2e8f0 !important;
+  position: relative !important;
+  max-height: 90vh !important; /* Ограничение по высоте для мобильных */
+  overflow-y: auto !important; /* Скролл только внутри карточки, если контента много */
+  animation: modalAnimation 0.2s ease-out;
+}
+
+/* Анимация плавного масштабирования при появлении */
+@keyframes modalAnimation {
+  from { transform: scale(0.95); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+/* Кнопка закрытия (крестик) */
+.modal-close-btn {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  background: #f1f5f9;
+  border: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: #64748b;
+  font-size: 18px;
+  font-weight: bold;
+  transition: all 0.15s;
+  z-index: 10;
+}
+.modal-close-btn:hover {
+  background: #e2e8f0;
+  color: #0f172a;
+}
+
+/* Красивая шапка окна */
+.modal-head {
+  padding: 20px 24px 14px 24px !important;
+  border-bottom: 1px solid #f1f5f9 !important;
+  margin-bottom: 16px !important;
+}
+.modal-head h2 {
+  font-size: 18px !important;
+  font-weight: 700 !important;
+  color: #0f172a !important;
+  margin: 0 0 6px 0 !important;
+}
+#slotBanner {
+  font-size: 13px !important;
+  color: #2563eb !important;
+  font-weight: 600 !important;
+  background: #eff6ff !important;
+  padding: 6px 12px !important;
+  border-radius: 6px !important;
+  display: inline-block !important;
+}
+
+/* Внутренние отступы для формы */
+#bookingForm {
+  padding: 0 24px 24px 24px !important;
+}
   </style>
 </head>
 <body>
@@ -197,7 +289,7 @@
     }
   });
 </script>
-<script src="app.js?v=19"></script>
-<script src="edit.js?v=19"></script>
+<script src="app.js?v=20"></script>
+<script src="edit.js?v=20"></script>
 </body>
 </html>

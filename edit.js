@@ -694,16 +694,6 @@
   });
 })();
 
-// --- КОРРЕКЦИЯ СТИЛЕЙ И ГРУППИРОВКА ФОРМЫ ---
-(function() {
-  const style = document.createElement('style');
-  style.textContent =
-    '#modalBackdrop { align-items: flex-start !important; overflow-y: auto !important; padding: 20px 10px !important; }' +
-    '#modalBackdrop > div { max-height: none !important; height: auto !important; overflow: visible !important; margin: auto !important; }' +
-    '#bookingForm { max-height: none !important; height: auto !important; overflow: visible !important; }';
-  document.head.appendChild(style);
-})();
-
 (function() {
   const form = document.getElementById('bookingForm');
   if (!form) return;

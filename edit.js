@@ -394,44 +394,51 @@
   calcBox.id = 'inlineCalcBox';
   calcBox.style.cssText = 'margin:10px 0; padding:10px; background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; font-size:13px;';
   calcBox.innerHTML =
-    '<div id="calcModesRow" style="display:none; margin-bottom:10px;">' +
-      '<div style="font-weight:600; margin-bottom:5px; color:#334155;">Объём работ (за 4 колеса):</div>' +
-      '<div style="display:grid; grid-template-columns:1fr 1fr; gap:5px;" id="calcModeBtns">' +
-        '<button type="button" class="cm-btn active" data-mode="full" style="grid-column: 1 / -1; padding:6px; border:1px solid #cbd5e1; border-radius:6px; background:#fff; cursor:pointer; text-align:center;">' +
-          '<div style="font-weight:600;">Полный комплекс</div>' +
-          '<div class="cm-price" style="font-size:12px; color:#0f172a;">0 ₽</div>' +
-        '</button>' +
-        '<button type="button" class="cm-btn" data-mode="mon_bal_rem" style="padding:6px; border:1px solid #cbd5e1; border-radius:6px; background:#fff; cursor:pointer; text-align:left;">' +
-          '<div style="font-weight:600;">Монтаж + Баланс. + Сн./уст.</div>' +
-          '<div class="cm-price" style="font-size:12px; color:#0f172a;">0 ₽</div>' +
-        '</button>' +
-        '<button type="button" class="cm-btn" data-mode="bal_rem" style="padding:6px; border:1px solid #cbd5e1; border-radius:6px; background:#fff; cursor:pointer; text-align:left;">' +
-          '<div style="font-weight:600;">Баланс. + Сн./уст.</div>' +
-          '<div class="cm-price" style="font-size:12px; color:#0f172a;">0 ₽</div>' +
-        '</button>' +
-        '<button type="button" class="cm-btn" data-mode="mon_bal" style="padding:6px; border:1px solid #cbd5e1; border-radius:6px; background:#fff; cursor:pointer; text-align:left;">' +
-          '<div style="font-weight:600;">Монтаж + Баланс.</div>' +
-          '<div class="cm-price" style="font-size:12px; color:#0f172a;">0 ₽</div>' +
-        '</button>' +
-        '<button type="button" class="cm-btn" data-mode="bal_only" style="padding:6px; border:1px solid #cbd5e1; border-radius:6px; background:#fff; cursor:pointer; text-align:left;">' +
-          '<div style="font-weight:600;">Только балансировка</div>' +
-          '<div class="cm-price" style="font-size:12px; color:#0f172a;">0 ₽</div>' +
-        '</button>' +
+    /* Карточка Варианта А (Комплекс) */
+    '<div class="calc-block active-mode" id="blockFull">' +
+      '<div class="variant-header">' +
+        '<span class="variant-title">Вариант А: Полный комплекс (4 операции)</span>' +
+        '<button type="button" class="select-variant-btn active" id="btnModeFull">✓ Выбрано в итог</button>' +
+      '</div>' +
+      '<div id="descFull" style="font-size:11px; color:#64748b; margin-bottom:6px; min-height:16px;">Загрузка...</div>' +
+      '<div class="variant-price-grid">' +
+        '<div><div class="price-box-title">За 1 колесо:</div><div class="price-box-value" id="full1">0 ₽</div></div>' +
+        '<div style="text-align:right;"><div class="price-box-title">Итого за 4 колеса:</div><div class="price-box-value" id="full4">0 ₽</div></div>' +
       '</div>' +
     '</div>' +
-    '<div style="font-weight:600; margin-bottom:5px; color:#334155;">Доп. работы (ремонт, герметизация):</div>' +
-    '<div style="display:flex; gap:5px; margin-bottom:6px;">' +
-      '<select id="modalExtraSel" style="flex:1; padding:6px; border:1px solid #cbd5e1; border-radius:6px; font-size:13px;"></select>' +
-      '<button type="button" id="modalAddExtraBtn" style="padding:6px 10px; background:#2563eb; color:#fff; border:none; border-radius:6px; cursor:pointer; font-weight:600;">+ Добавить</button>' +
+
+    /* Карточка Варианта Б (Отдельные операции) */
+    '<div class="calc-block" id="blockSwap">' +
+      '<div class="variant-header">' +
+        '<span class="variant-title">Вариант Б: Отдельные операции</span>' +
+        '<button type="button" class="select-variant-btn" id="btnModeSwap">Выбрать в итог</button>' +
+      '</div>' +
+      '<div class="calc-sub-modes" id="swapSubBtns">' +
+        '<button type="button" class="sub-mode-btn active" data-sub="bal_rem">Баланс. + Сн./уст.</button>' +
+        '<button type="button" class="sub-mode-btn" data-sub="mon_bal">Монтаж + Баланс.</button>' +
+        '<button type="button" class="sub-mode-btn" data-sub="bal_only">Только баланс.</button>' +
+      '</div>' +
+      '<div id="descSwap" style="font-size:11px; color:#64748b; margin-bottom:6px; min-height:16px;">Загрузка...</div>' +
+      '<div class="variant-price-grid">' +
+        '<div><div class="price-box-title">За 1 колесо:</div><div class="price-box-value" id="swap1">0 ₽</div></div>' +
+        '<div style="text-align:right;"><div class="price-box-title">Итого за 4 колеса:</div><div class="price-box-value" id="swap4">0 ₽</div></div>' +
+      '</div>' +
     '</div>' +
-    '<div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:6px; padding:5px 8px; background:#fff; border:1px solid #e2e8f0; border-radius:6px;">' +
-      '<span>Дошиповка (17 ₽/шип):</span>' +
+
+    /* Дополнительные работы */
+    '<div style="font-weight:600; margin:12px 0 6px 0; color:#334155; font-size:13px;">2. Дополнительные работы (ремонт, герметизация и др.)</div>' +
+    '<div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px; padding:6px 10px; background:#fff; border:1px solid #cbd5e1; border-radius:8px;">' +
+      '<span>Дошиповка ремонтным шипом (17 ₽/шт.):</span>' +
       '<div style="display:flex; align-items:center; gap:6px;">' +
-        '<input type="number" id="modalStudsQty" min="0" value="0" style="width:65px; padding:4px; border:1px solid #cbd5e1; border-radius:4px; text-align:center;">' +
-        '<strong id="modalStudsSum" style="min-width:55px; text-align:right;">0 ₽</strong>' +
+        '<input type="number" id="modalStudsQty" min="0" value="0" style="width:60px; padding:4px; border:1px solid #cbd5e1; border-radius:4px; text-align:center; height:30px !important;">' +
+        '<strong id="modalStudsSum" style="min-width:50px; text-align:right;">0 ₽</strong>' +
       '</div>' +
     '</div>' +
-    '<div id="modalReceiptList" style="display:flex; flex-direction:column; gap:4px; margin-top:6px;"></div>';
+    '<div style="display:flex; gap:6px; margin-bottom:10px;">' +
+      '<select id="modalExtraSel" style="flex:1; padding:6px; border:1px solid #cbd5e1; border-radius:8px; height:34px !important;"></select>' +
+      '<button type="button" id="modalAddExtraBtn" style="padding:0 12px; background:#0f172a; color:#fff; border:none; border-radius:8px; cursor:pointer; font-weight:600; font-size:12px;">+ Добавить</button>' +
+    '</div>' +
+    '<div id="modalReceiptList" style="display:flex; flex-direction:column; gap:4px; margin-top:8px;"></div>';
 
   if (wheelTypesContainer && wheelTypesContainer.parentNode) {
     wheelTypesContainer.parentNode.insertBefore(calcBox, wheelTypesContainer.nextSibling);

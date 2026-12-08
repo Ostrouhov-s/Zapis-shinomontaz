@@ -151,6 +151,112 @@
 #bookingForm {
   padding: 0 24px 24px 24px !important;
 }
+/* Красивые карточки вариантов А и Б */
+.calc-block {
+  background: #ffffff !important;
+  border: 2px solid #e2e8f0 !important;
+  border-radius: 12px !important;
+  padding: 14px !important;
+  margin-bottom: 12px !important;
+  transition: all 0.2s ease !important;
+  cursor: pointer !important;
+}
+.calc-block.active-mode {
+  border-color: #2563eb !important; /* Синий цвет выбранного режима */
+  box-shadow: 0 0 0 1px #2563eb, 0 4px 6px -1px rgba(0, 0, 0, 0.05) !important;
+  background: #f8fafc !important;
+}
+.variant-header {
+  display: flex !important;
+  justify-content: space-between !important;
+  align-items: center !important;
+  margin-bottom: 6px !important;
+}
+.variant-title {
+  font-weight: 700 !important;
+  font-size: 14px !important;
+  color: #0f172a !important;
+}
+
+/* Сетка внутренних цен за колесо и комплекс */
+.variant-price-grid {
+  display: grid !important;
+  grid-template-columns: 1fr 1fr !important;
+  gap: 10px !important;
+  background: #f1f5f9 !important;
+  padding: 10px !important;
+  border-radius: 8px !important;
+  border: 1px solid #e2e8f0 !important;
+  margin-top: 8px !important;
+}
+.price-box-title {
+  font-size: 11px !important;
+  color: #64748b !important;
+  margin-bottom: 2px !important;
+}
+.price-box-value {
+  font-size: 14px !important;
+  font-weight: 700 !important;
+  color: #0f172a !important;
+}
+
+/* Маленькие кнопки под-режимов для Варианта Б */
+.calc-sub-modes {
+  display: flex !important;
+  gap: 6px !important;
+  margin: 8px 0 !important;
+}
+.sub-mode-btn {
+  flex: 1 !important;
+  padding: 6px 8px !important;
+  background: #ffffff !important;
+  border: 1px solid #cbd5e1 !important;
+  border-radius: 6px !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  cursor: pointer !important;
+  color: #475569 !important;
+  text-align: center !important;
+  transition: all 0.15s !important;
+}
+.sub-mode-btn.active {
+  background: #0f172a !important; /* Черная кнопка активного подрежима */
+  color: #ffffff !important;
+  border-color: #0f172a !important;
+}
+
+/* Кнопка сохранения в итог внутри карточки */
+.select-variant-btn {
+  padding: 5px 12px !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  border-radius: 6px !important;
+  cursor: pointer !important;
+  border: 1px solid #cbd5e1 !important;
+  background: #ffffff !important;
+  transition: all 0.15s !important;
+}
+.select-variant-btn.active {
+  background: #2563eb !important;
+  color: #ffffff !important;
+  border-color: #2563eb !important;
+}
+
+/* Кнопки управления количеством доп. услуг (- и +) */
+.q-btn {
+  padding: 1px 6px !important;
+  font-size: 12px !important;
+  cursor: pointer !important;
+  margin-left: 4px !important;
+}
+.del-x {
+  color: #dc2626 !important;
+  border: none !important;
+  background: none !important;
+  cursor: pointer !important;
+  font-weight: bold !important;
+  margin-left: 8px !important;
+}
   </style>
 </head>
 <body>

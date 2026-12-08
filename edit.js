@@ -5,7 +5,7 @@
   const movePostEl = document.getElementById('movePost');
   const extraServiceEl = document.getElementById('extraService');
 
-  // Функция изменения длительности слота (30/60 минут)
+  // Функция изменения длительности работы слота
   window.setDuration = function(mins) {
     selectedDuration = mins;
     if (durButtons) {
@@ -46,7 +46,7 @@
     }
   }, true);
 
-  // Заполнение списка свободных слотов для перемещения записи
+  // Динамический поиск свободных мест для переноса клиента
   function fillMoveTimes(dateStr, selectedTime) {
     const editIdEl = document.getElementById('editId');
     const ignoreId = editIdEl ? editIdEl.value : '';
@@ -311,7 +311,6 @@
     if (typeof renderSchedule === 'function') renderSchedule();
   });
 
-  // Клик по занятому слоту — открыть редактирование этой записи
   if (scheduleBody) {
     scheduleBody.addEventListener('click', function(e) {
       if (e.target.closest('button')) return;
@@ -361,13 +360,13 @@
     { name: 'Ремонт бескамерной шины — жгут', price: 250 },
     { name: 'Ремонт протектора простой — латка', price: 600 },
     { name: 'Ремонт камерного колеса — камера', price: 250 },
-    { name: 'Ремонт бокового пореза — мелкий (от 900)', price: 900 },
-    { name: 'Ремонт бокового пореза — средний (от 1200)', price: 1200 },
-    { name: 'Ремонт бокового пореза — сложный (от 1500)', price: 1500 },
-    { name: 'Герметизация бортов R12, 13, 14 (1 сторона)', price: 100 },
-    { name: 'Герметизация бортов R15, 16 (1 сторона)', price: 130 },
-    { name: 'Герметизация бортов R17, 18 и выше (1 сторона)', price: 150 },
-    { name: 'Зачистка диска (одна сторона)', price: 150 },
+    { name: 'Ремонт бокового пореза — мелкий', price: 900 },
+    { name: 'Ремонт бокового пореза — средний', price: 1200 },
+    { name: 'Ремонт бокового пореза — сложный', price: 1500 },
+    { name: 'Герметизация бортов R12–14 (1 сторона)', price: 100 },
+    { name: 'Герметизация бортов R15–16 (1 сторона)', price: 130 },
+    { name: 'Герметизация бортов R17+ (1 сторона)', price: 150 },
+    { name: 'Зачистка диска (1 сторона)', price: 150 },
     { name: 'Установка датчика давления (1 шт.)', price: 100 },
     { name: 'Диагностика колеса (1 шт.)', price: 100 }
   ];
@@ -414,7 +413,7 @@
       '<div class="calc-sub-modes" id="swapSubBtns">' +
         '<button type="button" class="sub-mode-btn active" data-sub="bal_rem">Баланс. + Сн./уст.</button>' +
         '<button type="button" class="sub-mode-btn" data-sub="mon_bal">Монтаж + Баланс.</button>' +
-        '<button type="button" class="sub-mode-btn" data-sub="bal_only">Только balance.</button>' +
+        '<button type="button" class="sub-mode-btn" data-sub="bal_only">Только баланс.</button>' +
       '</div>' +
       '<div id="descSwap" style="font-size:11px; color:#64748b; margin-bottom:6px; min-height:16px;">Загрузка...</div>' +
       '<div class="variant-price-grid">' +

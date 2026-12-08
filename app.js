@@ -13,23 +13,23 @@ const DAYS_RU = ['Воскресенье', 'Понедельник', 'Вторн
 
 // Точные массивы цен за 4 операции: [демонтаж, монтаж, балансировка, снятие/установка]
 const PRICE_LIST = [
-  { size: 'R 12, 13, 14', steel:, alloy:, rf: null },
-  { size: 'R 15', steel:, alloy:, rf: null },
-  { size: 'R 16', steel:, alloy:, rf: null },
-  { size: 'R 15, 16 SUV, Паркетник после 215/65 R16', steel:, alloy:, rf: null },
-  { size: 'R 17', steel:, alloy:, rf: [195, 195, 240, 195] },
-  { size: 'R 17 Паркетник после 215/60 R17', steel:, alloy:, rf: null },
-  { size: 'R 17 SUV', steel:, alloy:, rf: null },
-  { size: 'R 18', steel: null, alloy:, rf: [220, 220, 265, 220] },
-  { size: 'R 18 Паркетник', steel: null, alloy:, rf: [240, 240, 280, 240] },
-  { size: 'R 18 SUV', steel: null, alloy:, rf: [240, 240, 280, 240] },
-  { size: 'R 19', steel: null, alloy:, rf: [255, 255, 285, 255] },
-  { size: 'R 19 Паркетник, SUV', steel: null, alloy:, rf: null },
-  { size: 'УАЗ, Газель', steel:, alloy:, rf: null },
-  { size: 'R 20', steel: null, alloy:, rf: [270, 270, 330, 280] },
-  { size: 'R 21', steel: null, alloy:, rf: [280, 280, 350, 290] },
-  { size: 'R 22', steel: null, alloy:, rf: null },
-  { size: 'R 23', steel: null, alloy:, rf: null }
+  { size: 'R 12, 13, 14', steel: 0, alloy: 0, rf: null },
+  { size: 'R 15', steel: 0, alloy: 0, rf: null },
+  { size: 'R 16', steel: 0, alloy: 0, rf: null },
+  { size: 'R 15, 16 SUV, Паркетник после 215/65 R16', steel: 0, alloy: 0, rf: null },
+  { size: 'R 17', steel: 0, alloy: 0, rf: [195, 195, 240, 195] },
+  { size: 'R 17 Паркетник после 215/60 R17', steel: 0, alloy: 0, rf: null },
+  { size: 'R 17 SUV', steel: 0, alloy: 0, rf: null },
+  { size: 'R 18', steel: null, alloy: 0, rf: [220, 220, 265, 220] },
+  { size: 'R 18 Паркетник', steel: null, alloy: 0, rf: [240, 240, 280, 240] },
+  { size: 'R 18 SUV', steel: null, alloy: 0, rf: [240, 240, 280, 240] },
+  { size: 'R 19', steel: null, alloy: 0, rf: [255, 255, 285, 255] },
+  { size: 'R 19 Паркетник, SUV', steel: null, alloy: 0, rf: null },
+  { size: 'УАЗ, Газель', steel: 0, alloy: 0, rf: null },
+  { size: 'R 20', steel: null, alloy: 0, rf: [270, 270, 330, 280] },
+  { size: 'R 21', steel: null, alloy: 0, rf: [280, 280, 350, 290] },
+  { size: 'R 22', steel: null, alloy: 0, rf: null },
+  { size: 'R 23', steel: null, alloy: 0, rf: null }
 ];
 
 const TYPE_NAMES = { stamp: 'steel', alloy: 'alloy', runflat: 'rf' };
@@ -140,18 +140,13 @@ async function loadBookingsFromGitHub() {
 
     const data = await response.json();
     currentFileSha = data.sha;
-    // Декодируем Base64 от GitHub API с правильной поддержкой русского языка (UTF-8)
     const decodedText = decodeURIComponent(atob(data.content).split('').map(function(c) {
       return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
     }).join(''));
     globalBookingsCache = JSON.parse(decodedText || '[]');
     renderSchedule();
-// Возвращаем кэш для калькулятора и проверок переноса
-function loadBookings() {
-  return globalBookingsCache;
-}
-
   } catch (err) {
+
     console.error('Ошибка загрузки базы:', err);
     showError('Не удалось загрузить базу бронирований. Проверьте интернет и токен.');
     renderSchedule([]);

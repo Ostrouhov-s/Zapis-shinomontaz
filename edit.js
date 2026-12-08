@@ -5,7 +5,7 @@
   const movePostEl = document.getElementById('movePost');
   const extraServiceEl = document.getElementById('extraService');
 
-  // Функция изменения длительности слота
+  // Функция изменения длительности слота (30/60 минут)
   window.setDuration = function(mins) {
     selectedDuration = mins;
     if (durButtons) {
@@ -28,12 +28,10 @@
     selectedType = '';
     ['stamp', 'alloy', 'runflat'].forEach(function(type) {
       const btn = document.querySelector('#wheelTypes .wt-btn[data-type="' + type + '"]');
-      const priceSpan = document.getElementById('p-' + type);
       if (btn) {
         btn.disabled = true;
         btn.classList.remove('active');
       }
-      if (priceSpan) priceSpan.textContent = '—';
     });
     if (totalEl) totalEl.value = 0;
   }
@@ -335,24 +333,24 @@
 })();
 // --- ДЕТАЛЬНЫЙ КАЛЬКУЛЯТОР ЦЕН И ДОП. РАБОТ ---
 (function() {
-     const DETAILED_PRICES = [
-    { size: 'R 12, 13, 14', steel: 0, alloy: 0, rf: null },
-    { size: 'R 15', steel: 0, alloy: 0, rf: null },
-    { size: 'R 16', steel: 0, alloy: 0, rf: null },
-    { size: 'R 15, 16 SUV, Паркетник после 215/65 R16', steel: 0, alloy: 0, rf: null },
-    { size: 'R 17', steel: 0, alloy: 0, rf: [195, 195, 240, 195] },
-    { size: 'R 17 Паркетник после 215/60 R17', steel: 0, alloy: 0, rf: null },
-    { size: 'R 17 SUV', steel: 0, alloy: 0, rf: null },
-    { size: 'R 18', steel: null, alloy: 0, rf: [220, 220, 265, 220] },
-    { size: 'R 18 Паркетник', steel: null, alloy: 0, rf: [240, 240, 280, 240] },
-    { size: 'R 18 SUV', steel: null, alloy: 0, rf: [240, 240, 280, 240] },
-    { size: 'R 19', steel: null, alloy: 0, rf: [255, 255, 285, 255] },
-    { size: 'R 19 Паркетник, SUV', steel: null, alloy: 0, rf: null },
-    { size: 'УАЗ, Газель', steel: 0, alloy: 0, rf: null },
-    { size: 'R 20', steel: null, alloy: 0, rf: [270, 270, 330, 280] },
-    { size: 'R 21', steel: null, alloy: 0, rf: [280, 280, 350, 290] },
-    { size: 'R 22', steel: null, alloy: 0, rf: null },
-    { size: 'R 23', steel: null, alloy: 0, rf: null }
+  const DETAILED_PRICES = [
+    { size: 'R 12, 13, 14', steel:, alloy:, rf: null },
+    { size: 'R 15', steel:, alloy:, rf: null },
+    { size: 'R 16', steel:, alloy:, rf: null },
+    { size: 'R 15, 16 SUV, Паркетник после 215/65 R16', steel:, alloy:, rf: null },
+    { size: 'R 17', steel:, alloy:, rf: [195, 195, 240, 195] },
+    { size: 'R 17 Паркетник после 215/60 R17', steel:, alloy:, rf: null },
+    { size: 'R 17 SUV', steel:, alloy:, rf: null },
+    { size: 'R 18', steel: null, alloy:, rf: [220, 220, 265, 220] },
+    { size: 'R 18 Паркетник', steel: null, alloy:, rf: [240, 240, 280, 240] },
+    { size: 'R 18 SUV', steel: null, alloy:, rf: [240, 240, 280, 240] },
+    { size: 'R 19', steel: null, alloy:, rf: [255, 255, 285, 255] },
+    { size: 'R 19 Паркетник, SUV', steel: null, alloy:, rf: null },
+    { size: 'УАЗ, Газель', steel:, alloy:, rf: null },
+    { size: 'R 20', steel: null, alloy:, rf: [270, 270, 330, 280] },
+    { size: 'R 21', steel: null, alloy:, rf: [280, 280, 350, 290] },
+    { size: 'R 22', steel: null, alloy:, rf: null },
+    { size: 'R 23', steel: null, alloy:, rf: null }
   ];
 
   const EXTRA_WORKS = [
@@ -363,13 +361,13 @@
     { name: 'Ремонт бескамерной шины — жгут', price: 250 },
     { name: 'Ремонт протектора простой — латка', price: 600 },
     { name: 'Ремонт камерного колеса — камера', price: 250 },
-    { name: 'Ремонт бокового пореза — мелкий', price: 900 },
-    { name: 'Ремонт бокового пореза — средний', price: 1200 },
-    { name: 'Ремонт бокового пореза — сложный', price: 1500 },
-    { name: 'Герметизация бортов R12–14 (1 сторона)', price: 100 },
-    { name: 'Герметизация бортов R15–16 (1 сторона)', price: 130 },
-    { name: 'Герметизация бортов R17+ (1 сторона)', price: 150 },
-    { name: 'Зачистка диска (1 сторона)', price: 150 },
+    { name: 'Ремонт бокового пореза — мелкий (от 900)', price: 900 },
+    { name: 'Ремонт бокового пореза — средний (от 1200)', price: 1200 },
+    { name: 'Ремонт бокового пореза — сложный (от 1500)', price: 1500 },
+    { name: 'Герметизация бортов R12, 13, 14 (1 сторона)', price: 100 },
+    { name: 'Герметизация бортов R15, 16 (1 сторона)', price: 130 },
+    { name: 'Герметизация бортов R17, 18 и выше (1 сторона)', price: 150 },
+    { name: 'Зачистка диска (одна сторона)', price: 150 },
     { name: 'Установка датчика давления (1 шт.)', price: 100 },
     { name: 'Диагностика колеса (1 шт.)', price: 100 }
   ];
@@ -416,7 +414,7 @@
       '<div class="calc-sub-modes" id="swapSubBtns">' +
         '<button type="button" class="sub-mode-btn active" data-sub="bal_rem">Баланс. + Сн./уст.</button>' +
         '<button type="button" class="sub-mode-btn" data-sub="mon_bal">Монтаж + Баланс.</button>' +
-        '<button type="button" class="sub-mode-btn" data-sub="bal_only">Только баланс.</button>' +
+        '<button type="button" class="sub-mode-btn" data-sub="bal_only">Только balance.</button>' +
       '</div>' +
       '<div id="descSwap" style="font-size:11px; color:#64748b; margin-bottom:6px; min-height:16px;">Загрузка...</div>' +
       '<div class="variant-price-grid">' +
@@ -453,7 +451,6 @@
       modalExtraSel.appendChild(o);
     });
   }
-
   function getBaseCalc() {
     const idx = Number(wheelSizeEl.value);
     if (idx < 0 || !DETAILED_PRICES[idx]) return null;

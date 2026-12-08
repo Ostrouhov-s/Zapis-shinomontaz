@@ -12,27 +12,27 @@ const GH_REPO = 'Zapis-shinomontaz';
 const DAYS_RU = ['Воскресенье', 'Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота'];
 
 // Точные массивы цен за 4 операции: [демонтаж, монтаж, балансировка, снятие/установка]
-// Стабильный прайс-лист шиномонтажа
 const PRICE_LIST = [
-  { size: 'R 12, 13, 14', steel: 0, alloy: 0, rf: null },
-  { size: 'R 15', steel: 0, alloy: 0, rf: null },
-  { size: 'R 16', steel: 0, alloy: 0, rf: null },
-  { size: 'R 15, 16 SUV, Паркетник после 215/65 R16', steel: 0, alloy: 0, rf: null },
-  { size: 'R 17', steel: 0, alloy: 0, rf: [195, 195, 240, 195] },
-  { size: 'R 17 Паркетник после 215/60 R17', steel: 0, alloy: 0, rf: null },
-  { size: 'R 17 SUV', steel: 0, alloy: 0, rf: null },
-  { size: 'R 18', steel: null, alloy: 0, rf: [220, 220, 265, 220] },
-  { size: 'R 18 Паркетник', steel: null, alloy: 0, rf: [240, 240, 280, 240] },
-  { size: 'R 18 SUV', steel: null, alloy: 0, rf: [240, 240, 280, 240] },
-  { size: 'R 19', steel: null, alloy: 0, rf: [255, 255, 285, 255] },
-  { size: 'R 19 Паркетник, SUV', steel: null, alloy: 0, rf: null },
-  { size: 'УАЗ, Газель', steel: 0, alloy: 0, rf: null },
-  { size: 'R 20', steel: null, alloy: 0, rf: [270, 270, 330, 280] },
-  { size: 'R 21', steel: null, alloy: 0, rf: [280, 280, 350, 290] },
-  { size: 'R 22', steel: null, alloy: 0, rf: null },
-  { size: 'R 23', steel: null, alloy: 0, rf: null }
+  { size: 'R 12, 13, 14', steel:, alloy:, rf: null },
+  { size: 'R 15', steel:, alloy:, rf: null },
+  { size: 'R 16', steel:, alloy:, rf: null },
+  { size: 'R 15, 16 SUV, Паркетник после 215/65 R16', steel:, alloy:, rf: null },
+  { size: 'R 17', steel:, alloy:, rf: [195, 195, 240, 195] },
+  { size: 'R 17 Паркетник после 215/60 R17', steel:, alloy:, rf: null },
+  { size: 'R 17 SUV', steel:, alloy:, rf: null },
+  { size: 'R 18', steel: null, alloy:, rf: [220, 220, 265, 220] },
+  { size: 'R 18 Паркетник', steel: null, alloy:, rf: [240, 240, 280, 240] },
+  { size: 'R 18 SUV', steel: null, alloy:, rf: [240, 240, 280, 240] },
+  { size: 'R 19', steel: null, alloy:, rf: [255, 255, 285, 255] },
+  { size: 'R 19 Паркетник, SUV', steel: null, alloy:, rf: null },
+  { size: 'УАЗ, Газель', steel:, alloy:, rf: null },
+  { size: 'R 20', steel: null, alloy:, rf: [270, 270, 330, 280] },
+  { size: 'R 21', steel: null, alloy:, rf: [280, 280, 350, 290] },
+  { size: 'R 22', steel: null, alloy:, rf: null },
+  { size: 'R 23', steel: null, alloy:, rf: null }
 ];
-const TYPE_MAP_JS = { stamp: 'steel', alloy: 'alloy', runflat: 'rf' };
+
+const TYPE_MAP = { stamp: 'steel', alloy: 'alloy', runflat: 'rf' };
 const TYPE_LABELS = { stamp: 'Стальные', alloy: 'Литые', runflat: 'RunFlat' };
 const TYPE_NAMES = { stamp: 'Штамп.', alloy: 'Литые', runflat: 'RunFlat' };
 
@@ -121,14 +121,13 @@ async function loadBookingsFromGitHub() {
     return;
   }
 
-  const url = `https://api.github.com/repos/${GH_USER}/${GH_REPO}/contents/${DB_FILENAME}`;
+  const url = `https://github.com{GH_USER}/${GH_REPO}/contents/${DB_FILENAME}`;
   try {
     const response = await fetch(url, {
       headers: { 'Authorization': `token ${token}`, 'Accept': 'application/vnd.github.v3+json' }
     });
 
     if (response.status === 404) {
-      // Файл ещё не создан — база пустая
       globalBookingsCache = [];
       currentFileSha = null;
       renderSchedule();
@@ -145,7 +144,6 @@ async function loadBookingsFromGitHub() {
     globalBookingsCache = JSON.parse(decodedText || '[]');
     renderSchedule();
   } catch (err) {
-
     console.error('Ошибка загрузки базы:', err);
     showError('Не удалось загрузить базу бронирований. Проверьте интернет и токен.');
     renderSchedule([]);
@@ -166,7 +164,7 @@ async function saveBookings(list) {
     sha: currentFileSha
   };
 
-  const url = `https://api.github.com/repos/${GH_USER}/${GH_REPO}/contents/${DB_FILENAME}`;
+  const url = `https://github.com{GH_USER}/${GH_REPO}/contents/${DB_FILENAME}`;
   try {
     const response = await fetch(url, {
       method: 'PUT',
@@ -264,10 +262,11 @@ document.getElementById('todayBtn')?.addEventListener('click', () => {
   renderSchedule();
 });
 
-// Автозагрузка базы каждые 15 секунд
-setInterval(loadBookingsFromGitHub, 15000);
-loadBookingsFromGitHub();
-// Возвращаем сохраненный кэш для проверок в калькуляторе
+// Кэш-функция для связи с калькулятором в файле edit.js
 function loadBookings() {
   return globalBookingsCache;
 }
+
+// Автозагрузка базы каждые 15 секунд
+setInterval(loadBookingsFromGitHub, 15000);
+loadBookingsFromGitHub();

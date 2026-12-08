@@ -115,27 +115,32 @@ function getGitHubToken() {
 
 // Загрузка базы из репозитория GitHub
 async function loadBookingsFromGitHub() {
-  const token = getGitHubToken();
-  if (!token) {
-    showError('Для работы с базой нужен токен GitHub.');
-    renderSchedule();
-    return;
-  }
-
-    const url = 'https://github.com';
-
+  const url = `https://raw.githubusercontent.com/${GH_USER}/${GH_REPO}/main/${DB_FILENAME}`;
+  
   try {
-    const response = await fetch(url, {
-      headers: { 'Authorization': `token ${token}`, 'Accept': 'application/vnd.github.v3+json' }
-    });
-
+    const response = await fetch(url);
+    
     if (response.status === 404) {
+      // Файл ещё не создан — база пустая
       globalBookingsCache = [];
       currentFileSha = null;
       renderSchedule();
       return;
     }
 
+    if (!response.ok) throw new Error(`Ошибка ${response.status}`);
+
+    const data = await response.json();
+    currentFileSha = data.sha;
+    const decodedText = atob(data.content.replace(/-/g, '+').replace(/_/g, '/'));
+    globalBookingsCache = JSON.parse(decodedText || '[]');
+    renderSchedule();
+  } catch (err) {
+    console.error('Ошибка загрузки базы:', err);
+    showError('Не удалось загрузить базу бронирований. Проверьте интернет.');
+    renderSchedule([]);
+  }
+}
     if (!response.ok) throw new Error(`Ошибка ${response.status}`);
 
     const data = await response.json();

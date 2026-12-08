@@ -12,6 +12,7 @@ const GH_REPO = 'Zapis-shinomontaz';
 const DAYS_RU = ['Воскресенье', 'Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота'];
 
 // Точные массивы цен за 4 операции: [демонтаж, монтаж, балансировка, снятие/установка]
+// Стабильный прайс-лист шиномонтажа
 const PRICE_LIST = [
   { size: 'R 12, 13, 14', steel: 0, alloy: 0, rf: null },
   { size: 'R 15', steel: 0, alloy: 0, rf: null },
@@ -31,10 +32,8 @@ const PRICE_LIST = [
   { size: 'R 22', steel: null, alloy: 0, rf: null },
   { size: 'R 23', steel: null, alloy: 0, rf: null }
 ];
-
-const TYPE_NAMES = { stamp: 'steel', alloy: 'alloy', runflat: 'rf' };
+const TYPE_MAP_JS = { stamp: 'steel', alloy: 'alloy', runflat: 'rf' };
 const TYPE_LABELS = { stamp: 'Стальные', alloy: 'Литые', runflat: 'RunFlat' };
-
 const TYPE_NAMES = { stamp: 'Штамп.', alloy: 'Литые', runflat: 'RunFlat' };
 
 // Элементы DOM

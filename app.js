@@ -7,7 +7,7 @@ if (!localStorage.getItem('tire_shop_current_branch')) {
 const DB_FILENAME = 'db_rabochaya.json';
 
 // Константы репозитория
-const GH_USER = 'Ostrouhov-s';
+const GH_USER = 'ostrouhov-s';
 const GH_REPO = 'Zapis-shinomontaz';
 const DAYS_RU = ['Воскресенье', 'Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота'];
 

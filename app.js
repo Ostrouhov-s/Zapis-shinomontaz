@@ -11,24 +11,29 @@ const GH_USER = 'Ostrouhov-s';
 const GH_REPO = 'Zapis-shinomontaz';
 const DAYS_RU = ['Воскресенье', 'Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота'];
 
+// Точные массивы цен за 4 операции: [демонтаж, монтаж, балансировка, снятие/установка]
 const PRICE_LIST = [
-  { size: 'R14', stamp: 2100, alloy: 2300, runflat: null },
-  { size: 'R15', stamp: 2300, alloy: 2500, runflat: null },
-  { size: 'R16', stamp: 2500, alloy: 2700, runflat: null },
-  { size: 'R16 parketnik SUV 215/65', stamp: 2700, alloy: 2900, runflat: null },
-  { size: 'R17', stamp: 2800, alloy: 3000, runflat: null },
-  { size: 'R17 parketnik', stamp: 3000, alloy: 3200, runflat: null },
-  { size: 'R17 SUV', stamp: 3200, alloy: 3400, runflat: null },
-  { size: 'R18', stamp: null, alloy: 3500, runflat: 3700 },
-  { size: 'R18 parketnik', stamp: null, alloy: 3600, runflat: null },
-  { size: 'R18 SUV', stamp: null, alloy: 3800, runflat: 4000 },
-  { size: 'R19', stamp: null, alloy: 3900, runflat: 4200 },
-  { size: 'R19 SUV', stamp: null, alloy: 4100, runflat: null },
-  { size: 'R20', stamp: null, alloy: 4400, runflat: 4600 },
-  { size: 'R21', stamp: null, alloy: 4600, runflat: 4800 },
-  { size: 'R22', stamp: null, alloy: 4800, runflat: null },
-  { size: 'R23', stamp: null, alloy: 5200, runflat: null }
+  { size: 'R 12, 13, 14', steel:, alloy:, rf: null },
+  { size: 'R 15', steel:, alloy:, rf: null },
+  { size: 'R 16', steel:, alloy:, rf: null },
+  { size: 'R 15, 16 SUV, Паркетник после 215/65 R16', steel:, alloy:, rf: null },
+  { size: 'R 17', steel:, alloy:, rf: [195, 195, 240, 195] },
+  { size: 'R 17 Паркетник после 215/60 R17', steel:, alloy:, rf: null },
+  { size: 'R 17 SUV', steel:, alloy:, rf: null },
+  { size: 'R 18', steel: null, alloy:, rf: [220, 220, 265, 220] },
+  { size: 'R 18 Паркетник', steel: null, alloy:, rf: [240, 240, 280, 240] },
+  { size: 'R 18 SUV', steel: null, alloy:, rf: [240, 240, 280, 240] },
+  { size: 'R 19', steel: null, alloy:, rf: [255, 255, 285, 255] },
+  { size: 'R 19 Паркетник, SUV', steel: null, alloy:, rf: null },
+  { size: 'УАЗ, Газель', steel:, alloy:, rf: null },
+  { size: 'R 20', steel: null, alloy:, rf: [270, 270, 330, 280] },
+  { size: 'R 21', steel: null, alloy:, rf: [280, 280, 350, 290] },
+  { size: 'R 22', steel: null, alloy:, rf: null },
+  { size: 'R 23', steel: null, alloy:, rf: null }
 ];
+
+const TYPE_NAMES = { stamp: 'steel', alloy: 'alloy', runflat: 'rf' };
+const TYPE_LABELS = { stamp: 'Стальные', alloy: 'Литые', runflat: 'RunFlat' };
 
 const TYPE_NAMES = { stamp: 'Штамп.', alloy: 'Литые', runflat: 'RunFlat' };
 

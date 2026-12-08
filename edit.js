@@ -332,7 +332,7 @@
 })();
 // --- ДЕТАЛЬНЫЙ КАЛЬКУЛЯТОР ЦЕН И ДОП. РАБОТ ---
 (function() {
-  const DETAILED_PRICES = [
+    const DETAILED_PRICES = [
     { size: 'R 12, 13, 14', steel:, alloy:, rf: null },
     { size: 'R 15', steel:, alloy:, rf: null },
     { size: 'R 16', steel:, alloy:, rf: null },
@@ -351,6 +351,7 @@
     { size: 'R 22', steel: null, alloy:, rf: null },
     { size: 'R 23', steel: null, alloy:, rf: null }
   ];
+
 
   const EXTRA_WORKS = [
     { name: 'Балансировка чёрными грузами (1 колесо)', price: 200 },

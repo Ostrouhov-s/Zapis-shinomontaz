@@ -122,7 +122,7 @@ async function loadBookingsFromGitHub() {
     return;
   }
 
-  const url = `https://github.com{GH_USER}/${GH_REPO}/contents/${DB_FILENAME}`;
+    const url = `https://github.com{GH_USER}/${GH_REPO}/contents/${DB_FILENAME}`;
   try {
     const response = await fetch(url, {
       headers: { 'Authorization': `token ${token}`, 'Accept': 'application/vnd.github.v3+json' }
@@ -165,7 +165,7 @@ async function saveBookings(list) {
     sha: currentFileSha
   };
 
-  const url = `https://github.com{GH_USER}/${GH_REPO}/contents/${DB_FILENAME}`;
+    const url = `https://github.com{GH_USER}/${GH_REPO}/contents/${DB_FILENAME}`;
   try {
     const response = await fetch(url, {
       method: 'PUT',

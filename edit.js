@@ -693,4 +693,16 @@
     }, 0);
   });
 })();
+  // Закрытие модального окна при клике на пустую область вокруг формы
+  const backdrop = document.getElementById('modalBackdrop');
+  if (backdrop) {
+    backdrop.addEventListener('click', function(e) {
+      // Проверяем, что кликнули именно по фону, а не по форме внутри него
+      if (e.target === backdrop) {
+        backdrop.classList.remove('open');
+        const editIdEl = document.getElementById('editId');
+        if (editIdEl) editIdEl.value = '';
+      }
+    });
+  }
 

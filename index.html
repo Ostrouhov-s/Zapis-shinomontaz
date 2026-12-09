@@ -1,9 +1,9 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ru">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Шиномонтаж — График загрузки постов</title>
+  <title>Шиномонтаж — График постов на день</title>
   <style>
     * { box-sizing: border-box; }
     body { font-family: system-ui, -apple-system, sans-serif; background: #f1f5f9; color: #0f172a; margin: 0; }
@@ -20,6 +20,19 @@
     input[type="date"] { padding: 3px 8px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 13px; }
     .day-label { font-weight: 600; color: #334155; margin-left: 4px; }
 
+    .branch-switch { background: #fff; padding: 8px 12px; border-radius: 8px; border: 1px solid #cbd5e1; margin-bottom: 8px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .branch-btn { min-height: 58px; border: 2px solid #cbd5e1; background: #fff; color: #0f172a; border-radius: 8px; cursor: pointer; font-size: 15px; font-weight: 700; transition: 0.15s; }
+    .branch-btn:hover { background: #f8fafc; border-color: #94a3b8; }
+    .branch-btn.active { background: #0f172a; color: #fff; border-color: #0f172a; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.12); }
+    .branch-caption { font-size: 11px; color: #64748b; margin: -2px 0 6px; text-align: center; }
+    .branch-btn.active + .branch-caption { color: #475569; }
+    #branchLabel { font-weight: 700; color: #fff; }
+
+    @media (max-width: 700px) {
+      .branch-switch { grid-template-columns: 1fr; gap: 8px; }
+      .branch-btn { min-height: 48px; }
+    }
+
     .schedule-wrap { background: #fff; border: 1px solid #cbd5e1; border-radius: 8px; overflow: hidden; }
     .schedule-head { display: grid; grid-template-columns: 70px 1fr 1fr; background: #1e293b; color: #fff; font-weight: 600; }
     .schedule-head div { padding: 6px 10px; font-size: 13px; border-right: 1px solid #334155; }
@@ -31,7 +44,7 @@
     .free-slot:hover { background: #dcfce7; border-color: #22c55e; color: #14532d; }
     .past-slot { width: 100%; display: flex; align-items: center; justify-content: center; color: #94a3b8; font-size: 12px; background: #f8fafc; border-radius: 6px; padding: 2px 6px; line-height: 1.2; }
 
-    .cont-slot { width: 100%; border: 1px dashed #fdba74; background: #fffbeb; color: #9a3412; borderardia: 6px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; padding: 2px 6px; line-height: 1.2; }
+    .cont-slot { width: 100%; border: 1px dashed #fdba74; background: #fffbeb; color: #9a3412; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; padding: 2px 6px; line-height: 1.2; }
     .cont-slot.done { background: #f8fafc; border-color: #cbd5e1; color: #64748b; opacity: 0.72; }
 
     .busy-slot { width: 100%; background: #eff6ff; border: 1px solid #93c5fd; border-radius: 6px; padding: 2px 8px; min-height: 22px; display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: 8px; cursor: pointer; }
@@ -44,9 +57,33 @@
     .mini-btn { padding: 2px 6px; font-size: 11px; border: 1px solid #cbd5e1; background: #fff; border-radius: 4px; cursor: pointer; }
     .mini-btn.del { color: #dc2626; border-color: #fecaca; }
 
+    .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.6); z-index: 1000; overflow-y: auto; padding: 16px; align-items: flex-start; justify-content: center; }
+    .modal-backdrop.open { display: flex; }
+    .modal { background: #fff; width: 100%; max-width: 560px; border-radius: 12px; padding: 16px 20px; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.2); margin: auto; }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .modal-head h2 { margin: 0; font-size: 18px; }
+    .close-x { background: none; border: none; font-size: 24px; cursor: pointer; color: #64748b; line-height: 1; }
+    .slot-banner { background: #fff7ed; border: 1px solid #fed7aa; color: #9a3412; padding: 6px 10px; border-radius: 6px; font-size: 13px; font-weight: 600; margin-bottom: 12px; }
+
+    .field { margin-bottom: 10px; }
+    .field label { display: block; font-size: 12.5px; font-weight: 600; color: #334155; margin-bottom: 4px; }
+    .field input, .field select { width: 100%; padding: 7px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 13.5px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .wheel-types { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+    .wt-btn { padding: 7px 8px; border: 1px solid #cbd5e1; background: #fff; border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: 600; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+    .wt-btn.active { background: #0f172a; color: #fff; border-color: #0f172a; }
+    .wt-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .wt-price { font-size: 11.5px; font-weight: 400; opacity: 0.85; }
+
+    .summary { display: flex; justify-content: space-between; align-items: center; background: #f8fafc; padding: 10px 12px; border-radius: 8px; border: 1px solid #cbd5e1; margin: 12px 0; font-weight: 600; font-size: 14px; }
+    .total-input { width: 110px; padding: 6px 8px; font-size: 16px; font-weight: 700; text-align: right; border: 1px solid #94a3b8; border-radius: 6px; }
+    .btn-submit { width: 100%; padding: 10px; background: #16a34a; color: #fff; border: none; border-radius: 8px; font-size: 15px; font-weight: 600; cursor: pointer; }
+    .btn-submit:hover { background: #15803d; }
+
+    @page { size: A4 portrait; margin: 5mm; }
     @media print {
       body { background: #fff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; margin: 0; }
-      header, .date-nav button, .date-nav input, .stats button, .busy-actions, .modal-backdrop { display: none !important; }
+      header, .date-nav button, .date-nav input, .stats button, .busy-actions, .modal-backdrop, .branch-switch { display: none !important; }
       .container { max-width: 100%; margin: 0; padding: 0; }
       .topbar { border: none; padding: 0 0 4px 0; margin-bottom: 4px; }
       .day-label { font-size: 14px; margin: 0; }
@@ -60,209 +97,12 @@
       .busy-slot { padding: 2px 6px; border-radius: 3px; gap: 0; }
       .busy-top { font-size: 10.5px; line-height: 1.2; }
     }
-/* Красивое адаптивное модальное окно поверх расписания */
-#modalBackdrop {
-  position: fixed !important;
-  top: 0 !important;
-  left: 0 !important;
-  width: 100vw !important;
-  height: 100vh !important;
-  background: rgba(15, 23, 42, 0.4) !important; /* Полупрозрачный темный фон */
-  display: none !important; /* По умолчанию скрыто */
-  align-items: center !important;
-  justify-content: center !important;
-  z-index: 9999 !important;
-  padding: 16px !important;
-}
-
-/* Состояние окна при открытии */
-#modalBackdrop.open {
-  display: flex !important;
-}
-
-/* Контейнер самой формы внутри окна */
-#modalBackdrop > div {
-  background: #ffffff !important;
-  width: 100% !important;
-  max-width: 500px !important; /* Компактная аккуратная ширина */
-  border-radius: 16px !important; /* Скругленные углы */
-  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25) !important; /* Объемная тень */
-  border: 1px solid #e2e8f0 !important;
-  position: relative !important;
-  max-height: 90vh !important; /* Ограничение по высоте для мобильных */
-  overflow-y: auto !important; /* Скролл только внутри карточки, если контента много */
-  animation: modalAnimation 0.2s ease-out;
-}
-
-/* Анимация плавного масштабирования при появлении */
-@keyframes modalAnimation {
-  from { transform: scale(0.95); opacity: 0; }
-  to { transform: scale(1); opacity: 1; }
-}
-
-/* Кнопка закрытия (крестик) */
-.modal-close-btn {
-  position: absolute;
-  top: 16px;
-  right: 16px;
-  background: #f1f5f9;
-  border: none;
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  color: #64748b;
-  font-size: 18px;
-  font-weight: bold;
-  transition: all 0.15s;
-  z-index: 10;
-}
-.modal-close-btn:hover {
-  background: #e2e8f0;
-  color: #0f172a;
-}
-
-/* Красивая шапка окна */
-.modal-head {
-  padding: 20px 24px 14px 24px !important;
-  border-bottom: 1px solid #f1f5f9 !important;
-  margin-bottom: 16px !important;
-}
-.modal-head h2 {
-  font-size: 18px !important;
-  font-weight: 700 !important;
-  color: #0f172a !important;
-  margin: 0 0 6px 0 !important;
-}
-#slotBanner {
-  font-size: 13px !important;
-  color: #2563eb !important;
-  font-weight: 600 !important;
-  background: #eff6ff !important;
-  padding: 6px 12px !important;
-  border-radius: 6px !important;
-  display: inline-block !important;
-}
-
-/* Внутренние отступы для формы */
-#bookingForm {
-  padding: 0 24px 24px 24px !important;
-}
-/* Красивые карточки вариантов А и Б */
-.calc-block {
-  background: #ffffff !important;
-  border: 2px solid #e2e8f0 !important;
-  border-radius: 12px !important;
-  padding: 14px !important;
-  margin-bottom: 12px !important;
-  transition: all 0.2s ease !important;
-  cursor: pointer !important;
-}
-.calc-block.active-mode {
-  border-color: #2563eb !important; /* Синий цвет выбранного режима */
-  box-shadow: 0 0 0 1px #2563eb, 0 4px 6px -1px rgba(0, 0, 0, 0.05) !important;
-  background: #f8fafc !important;
-}
-.variant-header {
-  display: flex !important;
-  justify-content: space-between !important;
-  align-items: center !important;
-  margin-bottom: 6px !important;
-}
-.variant-title {
-  font-weight: 700 !important;
-  font-size: 14px !important;
-  color: #0f172a !important;
-}
-
-/* Сетка внутренних цен за колесо и комплекс */
-.variant-price-grid {
-  display: grid !important;
-  grid-template-columns: 1fr 1fr !important;
-  gap: 10px !important;
-  background: #f1f5f9 !important;
-  padding: 10px !important;
-  border-radius: 8px !important;
-  border: 1px solid #e2e8f0 !important;
-  margin-top: 8px !important;
-}
-.price-box-title {
-  font-size: 11px !important;
-  color: #64748b !important;
-  margin-bottom: 2px !important;
-}
-.price-box-value {
-  font-size: 14px !important;
-  font-weight: 700 !important;
-  color: #0f172a !important;
-}
-
-/* Маленькие кнопки под-режимов для Варианта Б */
-.calc-sub-modes {
-  display: flex !important;
-  gap: 6px !important;
-  margin: 8px 0 !important;
-}
-.sub-mode-btn {
-  flex: 1 !important;
-  padding: 6px 8px !important;
-  background: #ffffff !important;
-  border: 1px solid #cbd5e1 !important;
-  border-radius: 6px !important;
-  font-size: 11px !important;
-  font-weight: 600 !important;
-  cursor: pointer !important;
-  color: #475569 !important;
-  text-align: center !important;
-  transition: all 0.15s !important;
-}
-.sub-mode-btn.active {
-  background: #0f172a !important; /* Черная кнопка активного подрежима */
-  color: #ffffff !important;
-  border-color: #0f172a !important;
-}
-
-/* Кнопка сохранения в итог внутри карточки */
-.select-variant-btn {
-  padding: 5px 12px !important;
-  font-size: 11px !important;
-  font-weight: 600 !important;
-  border-radius: 6px !important;
-  cursor: pointer !important;
-  border: 1px solid #cbd5e1 !important;
-  background: #ffffff !important;
-  transition: all 0.15s !important;
-}
-.select-variant-btn.active {
-  background: #2563eb !important;
-  color: #ffffff !important;
-  border-color: #2563eb !important;
-}
-
-/* Кнопки управления количеством доп. услуг (- и +) */
-.q-btn {
-  padding: 1px 6px !important;
-  font-size: 12px !important;
-  cursor: pointer !important;
-  margin-left: 4px !important;
-}
-.del-x {
-  color: #dc2626 !important;
-  border: none !important;
-  background: none !important;
-  cursor: pointer !important;
-  font-weight: bold !important;
-  margin-left: 8px !important;
-}
   </style>
 </head>
 <body>
   <header>
     <div>
-      <h1>Шиномонтаж — График загрузки постов</h1>
+      <h1>Шиномонтаж — График загрузки постов — <span id="branchLabel">Рабочая</span></h1>
       <div class="sub">Пн–Сб: 09:00–19:00 • Вс: 10:00–18:00 • Кликните по свободному окну для записи</div>
     </div>
     <span class="badge">● Офлайн-база</span>
@@ -284,6 +124,11 @@
       </div>
     </div>
 
+    <div class="branch-switch" aria-label="Выбор подразделения">
+      <button type="button" class="branch-btn active" data-branch="rabochaya">Рабочая</button>
+      <button type="button" class="branch-btn" data-branch="kotovskogo">Котовского</button>
+    </div>
+
     <div class="schedule-wrap">
       <div class="schedule-head">
         <div>Время</div>
@@ -293,6 +138,7 @@
       <div id="scheduleBody"></div>
     </div>
   </main>
+
   <div class="modal-backdrop" id="modalBackdrop">
     <div class="modal">
       <div class="modal-head">
@@ -300,7 +146,6 @@
         <button type="button" class="close-x" id="closeModal">×</button>
       </div>
       <div class="slot-banner" id="slotBanner"></div>
-
       <div class="grid-3" id="moveControls" style="display:none; grid-template-columns: 1.2fr 1fr 0.9fr; gap: 8px; margin-bottom: 12px;">
         <div class="field" style="margin:0;">
           <label for="moveDate">Дата</label>
@@ -385,16 +230,22 @@
       </form>
     </div>
   </div>
-<script>
-  // Инициализируем дату на сегодня при загрузке страницы
-  document.addEventListener('DOMContentLoaded', function () {
-    const dateInput = document.getElementById('selectedDate');
-    if (dateInput) {
-      dateInput.valueAsDate = new Date();
-    }
-  });
-</script>
-<script src="app.js?v=40"></script>
-<script src="edit.js?v=40"></script>
+
+<style>
+  #modalBackdrop.open {
+    display: flex !important;
+    align-items: flex-start !important;
+    overflow-y: auto !important;
+    padding: 16px !important;
+  }
+  #modalBackdrop .modal {
+    max-height: none !important;
+    height: auto !important;
+    overflow: visible !important;
+    margin: auto !important;
+  }
+</style>
+<script src="app.js?v=9"></script>
+<script src="edit.js?v=9"></script>
 </body>
 </html>

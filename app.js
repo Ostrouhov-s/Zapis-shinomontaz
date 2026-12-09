@@ -1,26 +1,24 @@
-﻿// Инициализируем филиал по умолчанию (для совместимости с localStorage)
-if (!localStorage.getItem('tire_shop_current_branch')) {
-  localStorage.setItem('tire_shop_current_branch', 'rabochaya');
-}
-
-// Всегда используем один файл базы данных
-const DB_FILENAME = 'db_rabochaya.json';
-
-// Константы репозитория
-const GH_USER = 'ostrouhov-s';
-const GH_REPO = 'Zapis-shinomontaz';
+const STORAGE_KEY = 'tire_shop_offline_bookings_v3';
+const BRANCH_STORAGE_PREFIX = STORAGE_KEY + '__';
+const BRANCHES = {
+  rabochaya: 'Рабочая',
+  kotovskogo: 'Котовского'
+};
+const SELECTED_BRANCH_KEY = STORAGE_KEY + '__selected_branch';
+let currentBranch = localStorage.getItem(SELECTED_BRANCH_KEY) || 'rabochaya';
+if (!BRANCHES[currentBranch]) currentBranch = 'rabochaya';
 const DAYS_RU = ['Воскресенье', 'Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота'];
 
 const PRICE_LIST = [
   { size: 'R14', stamp: 2100, alloy: 2300, runflat: null },
   { size: 'R15', stamp: 2300, alloy: 2500, runflat: null },
   { size: 'R16', stamp: 2500, alloy: 2700, runflat: null },
-  { size: 'R16 parketnik SUV 215/65', stamp: 2700, alloy: 2900, runflat: null },
+  { size: 'R16 паркетник SUV 215/65', stamp: 2700, alloy: 2900, runflat: null },
   { size: 'R17', stamp: 2800, alloy: 3000, runflat: null },
-  { size: 'R17 parketnik', stamp: 3000, alloy: 3200, runflat: null },
+  { size: 'R17 паркетник', stamp: 3000, alloy: 3200, runflat: null },
   { size: 'R17 SUV', stamp: 3200, alloy: 3400, runflat: null },
   { size: 'R18', stamp: null, alloy: 3500, runflat: 3700 },
-  { size: 'R18 parketnik', stamp: null, alloy: 3600, runflat: null },
+  { size: 'R18 паркетник', stamp: null, alloy: 3600, runflat: null },
   { size: 'R18 SUV', stamp: null, alloy: 3800, runflat: 4000 },
   { size: 'R19', stamp: null, alloy: 3900, runflat: 4200 },
   { size: 'R19 SUV', stamp: null, alloy: 4100, runflat: null },
@@ -32,7 +30,6 @@ const PRICE_LIST = [
 
 const TYPE_NAMES = { stamp: 'Штамп.', alloy: 'Литые', runflat: 'RunFlat' };
 
-// Элементы DOM
 const dateInput = document.getElementById('selectedDate');
 const dayLabel = document.getElementById('dayLabel');
 const statsText = document.getElementById('statsText');
@@ -48,12 +45,20 @@ const dur60Btn = document.getElementById('dur60Btn');
 const addBagsEl = document.getElementById('addBags');
 const totalEl = document.getElementById('totalPrice');
 const bookingForm = document.getElementById('bookingForm');
+const branchButtons = document.querySelectorAll('.branch-btn');
+const branchLabel = document.getElementById('branchLabel');
 
 let selectedType = 'alloy';
 let selectedDuration = 30;
-let globalBookingsCache = [];
-let currentFileSha = null;
-// Вспомогательные функции даты
+
+PRICE_LIST.forEach(function(item, idx) {
+  const opt = document.createElement('option');
+  opt.value = String(idx);
+  opt.textContent = item.size;
+  if (item.size === 'R16') opt.selected = true;
+  wheelSizeEl.appendChild(opt);
+});
+
 function toDateStr(d) {
   return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 }
@@ -78,179 +83,265 @@ function isSlotPast(dateStr, timeStr) {
   return (parts[0] * 60 + parts[1]) < (now.getHours() * 60 + now.getMinutes());
 }
 
-// Генерация временных слотов для расписания
+dateInput.value = toDateStr(new Date());
+
+function getBranchStorageKey() {
+  return BRANCH_STORAGE_PREFIX + currentBranch;
+}
+
+function loadBookings() {
+  try {
+    let raw = localStorage.getItem(getBranchStorageKey());
+
+    // Старую базу переносим в подразделение «Рабочая» при первом открытии.
+    if (!raw && currentBranch === 'rabochaya') {
+      raw = localStorage.getItem(STORAGE_KEY);
+    }
+
+    return raw ? JSON.parse(raw) : [];
+  } catch (e) {
+    return [];
+  }
+}
+
+function saveBookings(list) {
+  localStorage.setItem(getBranchStorageKey(), JSON.stringify(list));
+}
+
+function updateBranchUI() {
+  branchButtons.forEach(function(btn) {
+    btn.classList.toggle('active', btn.dataset.branch === currentBranch);
+  });
+  if (branchLabel) branchLabel.textContent = BRANCHES[currentBranch];
+  document.title = 'Шиномонтаж — ' + BRANCHES[currentBranch] + ' — График постов';
+}
+
+function switchBranch(branch) {
+  if (!BRANCHES[branch] || branch === currentBranch) return;
+  closeModal();
+  currentBranch = branch;
+  localStorage.setItem(SELECTED_BRANCH_KEY, currentBranch);
+  updateBranchUI();
+  renderSchedule();
+}
+
+branchButtons.forEach(function(btn) {
+  btn.addEventListener('click', function() {
+    switchBranch(btn.dataset.branch);
+  });
+});
+
+updateBranchUI();
+
 function getSlotsForDate(dateStr) {
   const d = parseDateStr(dateStr);
-  const dayIdx = d.getDay();
-  let startHour = 9;
-  let endHour = 19;
-  if (dayIdx === 0) { startHour = 10; endHour = 18; }
+  const isSunday = d.getDay() === 0;
+  const startHour = isSunday ? 10 : 9;
+  const endHour = isSunday ? 18 : 19;
   const slots = [];
-  let current = String(startHour).padStart(2, '0') + ':00';
-  const endStr = String(endHour).padStart(2, '0') + ':00';
-  while (current < endStr) {
-    slots.push(current);
-    current = addMinutes(current, 30);
+  for (let mins = startHour * 60; mins < endHour * 60; mins += 30) {
+    const hh = String(Math.floor(mins / 60)).padStart(2, '0');
+    const mm = String(mins % 60).padStart(2, '0');
+    slots.push(hh + ':' + mm);
   }
   return slots;
 }
-// Получение токена GitHub (нужен только для сохранения)
-function getGitHubToken() {
-  let token = localStorage.getItem('tire_shop_gh_token');
-  if (!token) {
-    token = prompt('Введите ваш личный токен GitHub (ghp_...) для синхронизации базы:');
-    if (token) {
-      token = token.trim();
-      localStorage.setItem('tire_shop_gh_token', token);
-    }
-  }
-  return token;
+
+function setDuration(dur) {
+  selectedDuration = dur;
+  durButtons.forEach(function(b) {
+    b.classList.toggle('active', Number(b.dataset.dur) === dur);
+  });
 }
 
-// Загрузка базы из репозитория через сырой файл (работает у всех без токена)
-async function loadBookingsFromGitHub() {
-  const url = `https://raw.githubusercontent.com/${GH_USER}/${GH_REPO}/main/${DB_FILENAME}`;
-  
-  try {
-    const response = await fetch(url);
-    
-    if (response.status === 404) {
-      // Файл ещё не создан — база пустая
-      globalBookingsCache = [];
-      currentFileSha = null;
-      renderSchedule();
-      return;
-    }
+durButtons.forEach(function(btn) {
+  btn.addEventListener('click', function() {
+    if (btn.disabled) return;
+    setDuration(Number(btn.dataset.dur));
+  });
+});
 
-    if (!response.ok) throw new Error(`Ошибка ${response.status}`);
-
-    const data = await response.json();
-    currentFileSha = data.sha;
-    const decodedText = atob(data.content.replace(/-/g, '+').replace(/_/g, '/'));
-    globalBookingsCache = JSON.parse(decodedText || '[]');
-    renderSchedule();
-  } catch (err) {
-    console.error('Ошибка загрузки базы:', err);
-    showError('Не удалось загрузить базу бронирований. Проверьте интернет.');
-    renderSchedule([]);
-  }
-}
-
-// Сохранение базы в репозиторий (требует ввода токена пользователем)
-async function saveBookings(list) {
-  const token = getGitHubToken();
-  if (!token) return;
-
-  const jsonText = JSON.stringify(list);
-  const base64Content = btoa(unescape(encodeURIComponent(jsonText)));
-
-  const bodyData = {
-    message: `Update database for ${DB_FILENAME}`,
-    content: base64Content,
-    sha: currentFileSha
-  };
-
-  const url = `https://api.github.com/repos/${GH_USER}/${GH_REPO}/contents/${DB_FILENAME}`;
-  try {
-    const response = await fetch(url, {
-      method: 'PUT',
-      headers: { 
-        'Authorization': `token ${token}`, 
-        'Content-Type': 'application/json' 
-      },
-      body: JSON.stringify(bodyData)
-    });
-    const result = await response.json();
-    if (result && result.content) currentFileSha = result.content.sha;
-    console.log('База успешно сохранена на GitHub');
-  } catch (err) {
-    console.error('Ошибка сохранения:', err);
-    alert('Не удалось сохранить изменения. Проверьте токен и права доступа.');
-  }
-}
-// Отображение расписания постов
-function renderSchedule(bookings = globalBookingsCache) {
-  if (!scheduleBody) return;
-  const dateStr = dateInput.value;
-
-  if (dayLabel) {
-    const d = parseDateStr(dateStr);
-    dayLabel.textContent = DAYS_RU[d.getDay()];
-  }
-
-  const slots = getSlotsForDate(dateStr);
-  let html = '';
-
-  slots.forEach(time => {
-    const b1 = bookings.find(b => b.date === dateStr && b.time === time && String(b.post) === '1');
-    const b2 = bookings.find(b => b.date === dateStr && b.time === time && String(b.post) === '2');
-
-    html += `<div class="schedule-row">`;
-    html += `<div class="time-cell">${time}</div>`;
-
-    // Пост 1
-    html += `<div class="slot-cell">`;
-    if (b1) {
-      const cls = b1.isContinuation ? 'cont-slot' : 'busy-slot';
-      const text = b1.isContinuation ? '...' : `${b1.car || 'Авто'} (${b1.radius})`;
-      html += `<div class="${cls}" data-id="${b1.id}">${text}</div>`;
+function updatePriceUI() {
+  const item = PRICE_LIST[Number(wheelSizeEl.value)];
+  if (!item) return;
+  ['stamp', 'alloy', 'runflat'].forEach(function(type) {
+    const btn = document.querySelector('#wheelTypes .wt-btn[data-type="' + type + '"]');
+    const priceSpan = document.getElementById('p-' + type);
+    const val = item[type];
+    if (val === null) {
+      btn.disabled = true;
+      priceSpan.textContent = '—';
     } else {
-      html += `<div class="free-slot" onclick="window.openBookingModal('${time}', '1')">Свободно</div>`;
+      btn.disabled = false;
+      priceSpan.textContent = val.toLocaleString('ru-RU') + ' ₽';
     }
-    html += `</div>`;
-
-    // Пост 2
-    html += `<div class="slot-cell">`;
-    if (b2) {
-      const cls = b2.isContinuation ? 'cont-slot' : 'busy-slot';
-      const text = b2.isContinuation ? '...' : `${b2.car || 'Авто'} (${b2.radius})`;
-      html += `<div class="${cls}" data-id="${b2.id}">${text}</div>`;
-    } else {
-      html += `<div class="free-slot" onclick="window.openBookingModal('${time}', '2')">Свободно</div>`;
-    }
-    html += `</div>`;
-
-    html += `</div>`;
   });
 
-  scheduleBody.innerHTML = html;
+  if (item[selectedType] === null) selectedType = 'alloy';
+
+  wtButtons.forEach(function(btn) {
+    btn.classList.toggle('active', btn.dataset.type === selectedType);
+  });
+
+  const base = item[selectedType] || 0;
+  const bags = addBagsEl.checked ? 400 : 0;
+  totalEl.value = base + bags;
 }
 
-// Показ ошибок пользователю
-function showError(msg) {
-  if (statsText) {
-    statsText.textContent = msg;
-    statsText.style.color = '#dc2626';
-    statsText.style.fontWeight = '600';
+wtButtons.forEach(function(btn) {
+  btn.addEventListener('click', function() {
+    if (btn.disabled) return;
+    selectedType = btn.dataset.type;
+    updatePriceUI();
+  });
+});
+
+wheelSizeEl.addEventListener('change', updatePriceUI);
+addBagsEl.addEventListener('change', updatePriceUI);
+
+function renderCell(dateStr, time, post, booking) {
+  const past = isSlotPast(dateStr, time);
+  if (!booking) {
+    return past
+      ? '<div class="past-slot">Время прошло</div>'
+      : '<button type="button" class="free-slot" onclick="openBookingModal(\'' + time + '\', \'' + post + '\')">+ Свободно (записать)</button>';
   }
+
+  const doneClass = (booking.done || past) ? ' done' : '';
+
+  if (booking.isContinuation) {
+    const endTime = addMinutes(time, 30);
+    return '<div class="cont-slot' + doneClass + '">↑ Продолжение записи (до ' + endTime + ')</div>';
+  }
+
+  const doneText = booking.done ? 'Вернуть' : '✓ Выполнено';
+  const clientInfo = [booking.name, booking.phone].filter(Boolean).join(' • ') || 'Клиент не указан';
+  const durBadge = booking.duration === 60 ? ' [1 час]' : '';
+
+  return (
+    '<div class="busy-slot' + doneClass + '">' +
+      '<div>' +
+        '<div class="busy-top">' +
+          '<span>' + (booking.car || 'Авто без номера') + ' • ' + booking.radius + durBadge + '</span>' +
+          '<span class="busy-price">' + Number(booking.total).toLocaleString('ru-RU') + ' ₽</span>' +
+        '</div>' +
+        '<div class="busy-info">' + clientInfo + '</div>' +
+        '<div class="busy-services">' + booking.services.join(', ') + '</div>' +
+      '</div>' +
+      '<div class="busy-actions">' +
+        '<button type="button" class="mini-btn" onclick="toggleDone(\'' + booking.id + '\')">' + doneText + '</button>' +
+        '<button type="button" class="mini-btn del" onclick="deleteBooking(\'' + booking.id + '\')">Отменить</button>' +
+      '</div>' +
+    '</div>'
+  );
 }
 
-// Инициализация приложения
-if (dateInput) {
-  dateInput.value = toDateStr(new Date());
-  dateInput.addEventListener('change', () => renderSchedule());
+function renderSchedule() {
+  const dateStr = dateInput.value;
+  if (!dateStr) return;
+
+  const d = parseDateStr(dateStr);
+  dayLabel.textContent = DAYS_RU[d.getDay()] + ' (' + (d.getDay() === 0 ? '10:00–18:00' : '09:00–19:00') + ')';
+
+  const slots = getSlotsForDate(dateStr);
+  const dayBookings = loadBookings().filter(function(b) { return b.date === dateStr; });
+
+  let availableCount = 0;
+  slots.forEach(function(time) {
+    if (!isSlotPast(dateStr, time)) {
+      if (!dayBookings.some(function(b) { return b.time === time && String(b.post) === '1'; })) availableCount++;
+      if (!dayBookings.some(function(b) { return b.time === time && String(b.post) === '2'; })) availableCount++;
+    }
+  });
+  statsText.innerHTML = 'Доступно для записи: <strong>' + availableCount + '</strong>';
+
+  scheduleBody.innerHTML = slots.map(function(time) {
+    const p1 = dayBookings.find(function(b) { return b.time === time && String(b.post) === '1'; });
+    const p2 = dayBookings.find(function(b) { return b.time === time && String(b.post) === '2'; });
+    return (
+      '<div class="schedule-row">' +
+        '<div class="time-cell">' + time + '</div>' +
+        '<div class="slot-cell">' + renderCell(dateStr, time, '1', p1) + '</div>' +
+        '<div class="slot-cell">' + renderCell(dateStr, time, '2', p2) + '</div>' +
+      '</div>'
+    );
+  }).join('');
 }
 
-// Навигация по датам
-document.getElementById('prevDay')?.addEventListener('click', () => {
-  const d = new Date(dateInput.value);
-  d.setDate(d.getDate() - 1);
+window.openBookingModal = function(time, post) {
+  const dateStr = dateInput.value;
+  if (isSlotPast(dateStr, time)) {
+    alert('Нельзя записать на прошедшее время.');
+    renderSchedule();
+    return;
+  }
+
+  formTime.value = time;
+  formPost.value = post;
+  slotBanner.textContent = BRANCHES[currentBranch] + ' • Дата: ' + dateStr + ' • Время: ' + time + ' • Пост №' + post;
+
+  const slots = getSlotsForDate(dateStr);
+  const nextTime = addMinutes(time, 30);
+  const dayBookings = loadBookings().filter(function(b) { return b.date === dateStr && String(b.post) === String(post); });
+  const canBook60 = slots.includes(nextTime) && !dayBookings.some(function(b) { return b.time === nextTime; });
+
+  dur60Btn.disabled = !canBook60;
+  setDuration(30);
+
+  updatePriceUI();
+  modalBackdrop.classList.add('open');
+  document.getElementById('carModel').focus();
+};
+
+function closeModal() { modalBackdrop.classList.remove('open'); }
+document.getElementById('closeModal').addEventListener('click', closeModal);
+modalBackdrop.addEventListener('click', function(e) { if (e.target === modalBackdrop) closeModal(); });
+
+window.toggleDone = function(id) {
+  saveBookings(loadBookings().map(function(b) {
+    return (b.id === id || b.parentId === id) ? Object.assign({}, b, { done: !b.done }) : b;
+  }));
+  renderSchedule();
+};
+
+window.deleteBooking = function(id) {
+  if (!confirm('Отменить запись и освободить пост?')) return;
+  saveBookings(loadBookings().filter(function(b) {
+    return b.id !== id && b.parentId !== id;
+  }));
+  renderSchedule();
+};
+
+function shiftDay(delta) {
+  const d = parseDateStr(dateInput.value);
+  d.setDate(d.getDate() + delta);
   dateInput.value = toDateStr(d);
   renderSchedule();
+}
+
+document.getElementById('prevDay').addEventListener('click', function() { shiftDay(-1); });
+document.getElementById('nextDay').addEventListener('click', function() { shiftDay(1); });
+document.getElementById('todayBtn').addEventListener('click', function() { dateInput.value = toDateStr(new Date()); renderSchedule(); });
+dateInput.addEventListener('change', renderSchedule);
+
+const printBtn = document.getElementById('printDay');
+if (printBtn) {
+  printBtn.addEventListener('click', function() { window.print(); });
+}
+
+document.getElementById('exportCsv').addEventListener('click', function() {
+  const all = loadBookings().filter(function(b) { return !b.isContinuation; });
+  if (!all.length) { alert('База записей пока пуста.'); return; }
+  const rows = [['Дата', 'Время', 'Длительность', 'Пост', 'Авто', 'Размер', 'Клиент', 'Телефон', 'Услуги', 'Сумма', 'Статус']]
+    .concat(all.map(function(b) {
+      return [b.date, b.time, (b.duration || 30) + ' мин', 'Пост ' + b.post, b.car, b.radius, b.name, b.phone, b.services.join(' / '), b.total, b.done ? 'Выполнено' : 'В очереди'];
+    }));
+  const csv = '\uFEFF' + rows.map(function(r) { return r.map(function(v) { return '"' + String(v).replace(/"/g, '""') + '"'; }).join(';'); }).join('\n');
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+  link.download = 'shinomontazh_' + currentBranch + '_' + dateInput.value + '.csv';
+  link.click();
 });
 
-document.getElementById('nextDay')?.addEventListener('click', () => {
-  const d = new Date(dateInput.value);
-  d.setDate(d.getDate() + 1);
-  dateInput.value = toDateStr(d);
-  renderSchedule();
-});
-
-document.getElementById('todayBtn')?.addEventListener('click', () => {
-  dateInput.value = toDateStr(new Date());
-  renderSchedule();
-});
-
-// Автозагрузка базы каждые 15 секунд
-setInterval(loadBookingsFromGitHub, 15000);
-loadBookingsFromGitHub();
+setInterval(renderSchedule, 60000);
+renderSchedule();

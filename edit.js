@@ -107,6 +107,7 @@
           display: inline-block; margin-top: 3px; font-size: 12px; font-weight: 800;
         }
         #supabaseCalculator .calc-mode[data-mode="full"] { background:#dbeafe; border-color:#93c5fd; }
+        #supabaseCalculator .calc-mode[data-mode="dem_only"] { background:#dbeafe; border-color:#93c5fd; }
         #supabaseCalculator .calc-mode[data-mode="mon_bal_rem"] { background:#dcfce7; border-color:#86efac; }
         #supabaseCalculator .calc-mode[data-mode="bal_rem"] { background:#fef3c7; border-color:#fcd34d; }
         #supabaseCalculator .calc-mode[data-mode="mon_bal"] { background:#ede9fe; border-color:#c4b5fd; }
@@ -143,7 +144,7 @@
       '<div style="display:flex;gap:5px;margin-top:5px"><select id="extraSelect" style="flex:1;padding:6px"></select><button type="button" id="extraAdd">Добавить</button></div></div>'+
       '<div style="margin-top:8px"><b>Добавленные работы</b><div id="extraList" style="display:grid;gap:4px;margin-top:4px"></div></div>'+
       '<div style="margin-top:8px;display:flex;align-items:center;gap:8px"><b>Дошиповка</b><input id="studs" type="number" min="0" step="1" value="0" style="width:80px;padding:5px"><span id="studsSum">0 ₽</span></div>';
-    sizeEl.closest('.field').insertAdjacentElement('afterend', box);
+    document.getElementById('wheelTypes').closest('.field').insertAdjacentElement('afterend', box);
 
     const es=$('extraSelect');
     EXTRAS.forEach((x,i)=>{
@@ -194,14 +195,16 @@
       mon_bal_rem:(mon+bal+rem)*4,
       bal_rem:(bal+rem)*4,
       mon_bal:(mon+bal)*4,
-      bal_only:bal*4
+      bal_only:bal*4,
+      dem_only:dem*4
     };
     const labels={
       full:'Комплекс 4 кол.',
       mon_bal_rem:'Монтаж+Баланс.+Сн./уст. 4 кол.',
       bal_rem:'Баланс.+Сн./уст. 4 кол.',
       mon_bal:'Монтаж+Баланс. 4 кол.',
-      bal_only:'Балансировка 4 кол.'
+      bal_only:'Балансировка 4 кол.',
+      dem_only:'Снятие/установка 4 кол.'
     };
     return {p,sums,label:labels[mode]};
   }

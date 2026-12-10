@@ -17,6 +17,13 @@
   const extraService = $('extraService');
   const dur60 = $('dur60Btn');
 
+  // Разрешаем итоговую сумму с любым целым значением, например 1380 ₽.
+  // В index.html исторически стоит step=50, поэтому переопределяем его здесь.
+  if (totalEl) {
+    totalEl.step = '1';
+    totalEl.min = '0';
+  }
+
   const PRICES = [
     {size:'R 12, 13, 14', steel:[130,130,130,135], alloy:[130,130,180,135], rf:null},
     {size:'R 15', steel:[140,140,150,145], alloy:[140,140,200,145], rf:null},
@@ -85,6 +92,34 @@
   function next(t) { return addMinutes(t,30); }
 
   function buildUI() {
+    // Возвращаем цветовую индикацию кнопок «Объём работ».
+    if (!document.getElementById('calcModeStyles')) {
+      const st = document.createElement('style');
+      st.id = 'calcModeStyles';
+      st.textContent = `
+        #supabaseCalculator .calc-mode {
+          min-height: 56px; padding: 7px 8px; border: 1px solid #cbd5e1;
+          border-radius: 7px; cursor: pointer; font: inherit; font-size: 12.5px;
+          font-weight: 700; line-height: 1.2; transition: .15s;
+          color: #0f172a; background: #fff;
+        }
+        #supabaseCalculator .calc-mode span {
+          display: inline-block; margin-top: 3px; font-size: 12px; font-weight: 800;
+        }
+        #supabaseCalculator .calc-mode[data-mode="full"] { background:#dbeafe; border-color:#93c5fd; }
+        #supabaseCalculator .calc-mode[data-mode="mon_bal_rem"] { background:#dcfce7; border-color:#86efac; }
+        #supabaseCalculator .calc-mode[data-mode="bal_rem"] { background:#fef3c7; border-color:#fcd34d; }
+        #supabaseCalculator .calc-mode[data-mode="mon_bal"] { background:#ede9fe; border-color:#c4b5fd; }
+        #supabaseCalculator .calc-mode[data-mode="bal_only"] { background:#f1f5f9; border-color:#cbd5e1; }
+        #supabaseCalculator .calc-mode:hover { filter: brightness(.97); transform: translateY(-1px); }
+        #supabaseCalculator .calc-mode.active {
+          box-shadow: inset 0 0 0 2px #0f172a, 0 1px 3px rgba(15,23,42,.15);
+          border-color: #0f172a;
+        }
+        #supabaseCalculator .calc-mode.active span { color:#0f172a; }
+      `;
+      document.head.appendChild(st);
+    }
     sizeEl.innerHTML = '<option value="-1">— Без шиномонтажа —</option>';
     PRICES.forEach((p,i)=>{
       const o=document.createElement('option');

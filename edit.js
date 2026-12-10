@@ -107,7 +107,7 @@
           display: inline-block; margin-top: 3px; font-size: 12px; font-weight: 800;
         }
         #supabaseCalculator .calc-mode[data-mode="full"] { background:#dbeafe; border-color:#93c5fd; }
-        #supabaseCalculator .calc-mode[data-mode="dem_only"] { background:#dbeafe; border-color:#93c5fd; }
+        #supabaseCalculator .calc-mode[data-mode="dem_only"] { background:#f1f5f9; border-color:#cbd5e1; }
         #supabaseCalculator .calc-mode[data-mode="mon_bal_rem"] { background:#dcfce7; border-color:#86efac; }
         #supabaseCalculator .calc-mode[data-mode="bal_rem"] { background:#fef3c7; border-color:#fcd34d; }
         #supabaseCalculator .calc-mode[data-mode="mon_bal"] { background:#ede9fe; border-color:#c4b5fd; }
@@ -139,6 +139,7 @@
       '<button type="button" class="calc-mode" data-mode="bal_rem">Баланс. + сн./уст.<br><span></span></button>'+
       '<button type="button" class="calc-mode" data-mode="mon_bal">Монтаж + баланс.<br><span></span></button>'+
       '<button type="button" class="calc-mode" data-mode="bal_only">Только балансировка<br><span></span></button>'+
+      '<button type="button" class="calc-mode" data-mode="dem_only">Только снятие/установка<br><span></span></button>'+
       '</div></div>'+
       '<div><b>Дополнительные работы</b>'+
       '<div style="display:flex;gap:5px;margin-top:5px"><select id="extraSelect" style="flex:1;padding:6px"></select><button type="button" id="extraAdd">Добавить</button></div></div>'+

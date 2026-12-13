@@ -242,7 +242,7 @@ async function subscribeRealtime() {
     .channel('zapis-' + currentBranch + '-' + Math.random().toString(36).slice(2))
     .on(
       'postgres_changes',
-      { event: '*', schema: 'public', table: SUPABASE_TABLE, filter: 'branch=eq.' + currentBranch },
+      { event: '*', schema: 'public', table: SUPABASE_TABLE },
       function() {
         clearTimeout(refreshTimer);
         refreshTimer = setTimeout(refreshBookingsFromSupabase, 100);

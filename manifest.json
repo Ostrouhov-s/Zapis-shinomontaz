@@ -1,0 +1,23 @@
+{
+  "name": "Шиномонтаж",
+  "short_name": "Шиномонтаж",
+  "description": "График записи на шиномонтаж",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f1f5f9",
+  "theme_color": "#0f172a",
+  "lang": "ru",
+  "icons": [
+    {
+      "src": "favicon.png",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "apple-touch-icon.png",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

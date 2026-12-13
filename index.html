@@ -9,6 +9,11 @@
     body { font-family: system-ui, -apple-system, sans-serif; background: #f1f5f9; color: #0f172a; margin: 0; }
     header { background: #0f172a; color: #fff; padding: 8px 16px; display: flex; justify-content: space-between; align-items: center; }
     header h1 { font-size: 16px; margin: 0; }
+    .brand { display:flex; align-items:center; gap:10px; min-width:0; }
+    .brand img { width:48px; height:48px; object-fit:contain; background:#fff; border-radius:6px; padding:2px; flex-shrink:0; }
+    @media (max-width:700px) {
+      .brand img { width:40px; height:40px; }
+    }
     .sub { font-size: 11.5px; color: #94a3b8; }
     .badge { background: #1e293b; color: #4ade80; padding: 4px 10px; border-radius: 99px; font-size: 12px; font-weight: 600; }
 
@@ -101,9 +106,12 @@
 </head>
 <body>
   <header>
-    <div>
-      <h1>Шиномонтаж — График загрузки постов — <span id="branchLabel">Рабочая</span></h1>
-      <div class="sub">Пн–Сб: 09:00–19:00 • Вс: 10:00–18:00 • Кликните по свободному окну для записи</div>
+    <div class="brand">
+      <img src="Tyre.png" alt="Логотип шиномонтажа">
+      <div>
+        <h1>Шиномонтаж — График загрузки постов — <span id="branchLabel">Рабочая</span></h1>
+        <div class="sub">Пн–Сб: 09:00–19:00 • Вс: 10:00–18:00 • Кликните по свободному окну для записи</div>
+      </div>
     </div>
     <span class="badge">● Офлайн-база</span>
   </header>

@@ -44,7 +44,7 @@
     .schedule-wrap {
       position: relative;
       isolation: isolate;
-      background: #fff;
+      background: #fff; /* белая основа; PNG водяного знака прозрачные */
       border: 1px solid #cbd5e1;
       border-radius: 8px;
       overflow: hidden;
@@ -61,7 +61,7 @@
       background-repeat: repeat;
       background-position: center center;
       background-size: 900px 600px;
-      opacity: 0.9;
+      opacity: 1;
     }
     html[data-branch="rabochaya"] .schedule-wrap::before {
       background-image: url("background-rabochaya.png");
@@ -257,8 +257,8 @@
     #modalBackdrop.open { display: flex !important; align-items: flex-start !important; overflow-y: auto !important; padding: 16px !important; }
     #modalBackdrop .modal { max-height: none !important; height: auto !important; overflow: visible !important; margin: auto !important; }
   </style>
-  <script src="app.js?v=12"></script>
-  <script src="edit.js?v=12"></script>
+  <script src="app.js?v=13"></script>
+  <script src="edit.js?v=13"></script>
   <script>
     (function () {
       function syncBranchBackground() {

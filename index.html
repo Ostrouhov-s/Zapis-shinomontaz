@@ -49,6 +49,9 @@
       border-radius: 8px;
       overflow: hidden;
     }
+    /* Водяной знак расписания: отдельный слой под всеми ячейками.
+       Выбор подразделения задаётся data-branch на <html>, поэтому фон
+       не зависит от поддержки CSS :has() и корректно меняется при клике. */
     .schedule-wrap::before {
       content: "";
       position: absolute;
@@ -58,12 +61,12 @@
       background-repeat: repeat;
       background-position: center center;
       background-size: 900px 600px;
-      opacity: 0.82;
+      opacity: 0.9;
     }
-    body:has(.branch-btn[data-branch="rabochaya"].active) .schedule-wrap::before {
+    html[data-branch="rabochaya"] .schedule-wrap::before {
       background-image: url("background-rabochaya.png");
     }
-    body:has(.branch-btn[data-branch="kotovskogo"].active) .schedule-wrap::before {
+    html[data-branch="kotovskogo"] .schedule-wrap::before {
       background-image: url("background-kotovskogo.png");
     }
     .schedule-head,
@@ -256,5 +259,19 @@
   </style>
   <script src="app.js?v=12"></script>
   <script src="edit.js?v=12"></script>
+  <script>
+    (function () {
+      function syncBranchBackground() {
+        var active = document.querySelector('.branch-btn.active');
+        document.documentElement.setAttribute('data-branch', active ? active.dataset.branch : 'rabochaya');
+      }
+      syncBranchBackground();
+      document.querySelectorAll('.branch-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          setTimeout(syncBranchBackground, 0);
+        });
+      });
+    })();
+  </script>
 </body>
 </html>

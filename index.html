@@ -12,7 +12,6 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="Шиномонтаж" />
-
   <title>Шиномонтаж — График постов на день</title>
   <style>
     * { box-sizing: border-box; }
@@ -39,7 +38,37 @@
     .branch-btn.active + .branch-caption { color: #475569; }
     #branchLabel { font-weight: 700; color: #fff; }
     @media (max-width: 700px) { .branch-switch { grid-template-columns: 1fr; gap: 8px; } .branch-btn { min-height: 48px; } }
-    .schedule-wrap { background: #fff; border: 1px solid #cbd5e1; border-radius: 8px; overflow: hidden; }
+
+    /* Фон расписания по подразделению. Логотипы находятся отдельным слоем,
+       поэтому не перехватывают клики и не вращают само расписание. */
+    .schedule-wrap {
+      position: relative;
+      isolation: isolate;
+      background: #fff;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .schedule-wrap::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background-repeat: repeat;
+      background-position: center center;
+      background-size: 900px 600px;
+      opacity: 0.16;
+    }
+    body:has(.branch-btn[data-branch="rabochaya"].active) .schedule-wrap::before {
+      background-image: url("background-rabochaya.png");
+    }
+    body:has(.branch-btn[data-branch="kotovskogo"].active) .schedule-wrap::before {
+      background-image: url("background-kotovskogo.png");
+    }
+    .schedule-head,
+    .schedule-row { position: relative; z-index: 1; }
+
     .schedule-head { display: grid; grid-template-columns: 70px 1fr 1fr; background: #1e293b; color: #fff; font-weight: 600; }
     .schedule-head div { padding: 6px 10px; font-size: 13px; border-right: 1px solid #334155; }
     .schedule-row { display: grid; grid-template-columns: 70px 1fr 1fr; border-top: 1px solid #e2e8f0; }
@@ -95,6 +124,7 @@
       .free-slot, .past-slot { padding: 2px; font-size: 10px; border-radius: 3px; }
       .busy-slot { padding: 2px 6px; border-radius: 3px; gap: 0; }
       .busy-top { font-size: 10.5px; line-height: 1.2; }
+      .schedule-wrap::before { opacity: 0.11; }
     }
   </style>
 </head>
@@ -223,7 +253,7 @@
     #modalBackdrop.open { display: flex !important; align-items: flex-start !important; overflow-y: auto !important; padding: 16px !important; }
     #modalBackdrop .modal { max-height: none !important; height: auto !important; overflow: visible !important; margin: auto !important; }
   </style>
-  <script src="app.js?v=10"></script>
-  <script src="edit.js?v=10"></script>
+  <script src="app.js?v=11"></script>
+  <script src="edit.js?v=11"></script>
 </body>
 </html>

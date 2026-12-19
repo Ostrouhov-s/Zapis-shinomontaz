@@ -263,13 +263,23 @@
     (function () {
       function syncBranchBackground() {
         var active = document.querySelector('.branch-btn.active');
-        document.documentElement.setAttribute('data-branch', active ? active.dataset.branch : 'rabochaya');
+        var branch = active && active.dataset.branch === 'kotovskogo' ? 'kotovskogo' : 'rabochaya';
+        document.documentElement.setAttribute('data-branch', branch);
       }
+
       syncBranchBackground();
+
       document.querySelectorAll('.branch-btn').forEach(function (btn) {
         btn.addEventListener('click', function () {
           setTimeout(syncBranchBackground, 0);
         });
+
+        if (window.MutationObserver) {
+          new MutationObserver(syncBranchBackground).observe(btn, {
+            attributes: true,
+            attributeFilter: ['class']
+          });
+        }
       });
     })();
   </script>

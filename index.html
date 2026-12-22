@@ -39,9 +39,13 @@
     @media (max-width: 700px) { .branch-switch { grid-template-columns: 1fr; gap: 8px; } .branch-btn { min-height: 48px; } }
 
     /* Общая область фона филиала: покрывает всё пространство вокруг расписания. */
+    /* Фон филиала занимает всю ширину экрана, а содержимое остаётся
+       в привычной центральной области. */
     .branch-schedule-area {
       position: relative;
       isolation: isolate;
+      width: 100vw;
+      margin-left: calc(50% - 50vw);
       margin-top: 0;
       padding: 8px 0 110px;
       border-radius: 12px;
@@ -56,20 +60,23 @@
       pointer-events: none;
       background-color: #fff;
       background-repeat: repeat;
-      background-position: center center;
-      background-size: 900px 600px;
+      background-position: 0 0, 225px 150px;
+      background-size: 450px 300px;
       opacity: 0.9;
     }
     html[data-branch="rabochaya"] .branch-schedule-area::before {
-      background-image: url("background-rabochaya.png");
+      background-image: url("background-rabochaya.png"), url("background-rabochaya.png");
     }
     html[data-branch="kotovskogo"] .branch-schedule-area::before {
-      background-image: url("background-kotovskogo.png");
+      background-image: url("background-kotovskogo.png"), url("background-kotovskogo.png");
     }
 
     .branch-schedule-area > * {
       position: relative;
       z-index: 1;
+      width: min(1200px, calc(100% - 24px));
+      margin-left: auto;
+      margin-right: auto;
     }
 
     .branch-switch {
@@ -78,11 +85,12 @@
 
     .schedule-wrap {
       position: relative;
+      width: min(1040px, calc(100% - 36px));
       background: #fff;
       border: 1px solid #cbd5e1;
       border-radius: 8px;
       overflow: hidden;
-      margin: 76px clamp(58px, 8vw, 125px) 0;
+      margin: 76px auto 0;
     }
     .schedule-head,
     .schedule-row { position: relative; z-index: 1; }
@@ -134,9 +142,9 @@
       .topbar { border: none; padding: 0 0 4px 0; margin-bottom: 4px; }
       .day-label { font-size: 14px; margin: 0; }
       .stats { font-size: 12px; }
-      .branch-schedule-area { padding: 0; background: #fff; }
+      .branch-schedule-area { width: 100%; margin-left: 0; padding: 0; background: #fff; }
       .branch-schedule-area::before { display: none; }
-      .schedule-wrap { border: 1px solid #94a3b8; border-radius: 4px; margin: 0; overflow: visible; }
+      .schedule-wrap { width: 100%; border: 1px solid #94a3b8; border-radius: 4px; margin: 0 auto; overflow: visible; }
       .schedule-head, .schedule-row { grid-template-columns: 56px 1fr 1fr; page-break-inside: avoid; }
       .schedule-head div { padding: 3px 6px; font-size: 11px; }
       .time-cell { padding: 1px 4px; font-size: 11px; }
@@ -151,10 +159,12 @@
         border-radius: 10px;
       }
       .branch-schedule-area::before {
-        background-size: 620px 420px;
+        background-size: 310px 210px;
+        background-position: 0 0, 155px 105px;
       }
       .schedule-wrap {
-        margin: 54px 18px 0;
+        width: calc(100% - 20px);
+        margin: 54px auto 0;
       }
     }
     @media (max-width: 420px) {
@@ -162,10 +172,12 @@
         padding: 4px 0 68px;
       }
       .branch-schedule-area::before {
-        background-size: 520px 360px;
+        background-size: 260px 180px;
+        background-position: 0 0, 130px 90px;
       }
       .schedule-wrap {
-        margin: 46px 8px 0;
+        width: calc(100% - 12px);
+        margin: 46px auto 0;
       }
     }
   </style>

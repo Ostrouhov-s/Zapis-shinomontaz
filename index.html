@@ -38,34 +38,51 @@
     #branchLabel { font-weight: 700; color: #fff; }
     @media (max-width: 700px) { .branch-switch { grid-template-columns: 1fr; gap: 8px; } .branch-btn { min-height: 48px; } }
 
-    /* Подложка филиала теперь находится ВОКРУГ таблицы, а не под её строками. */
-    .schedule-wrap {
+    /* Общая область фона филиала: покрывает всё пространство вокруг расписания. */
+    .branch-schedule-area {
       position: relative;
       isolation: isolate;
+      margin-top: 0;
+      padding: 8px 0 110px;
+      border-radius: 12px;
+      overflow: hidden;
       background: #fff;
-      border: 1px solid #cbd5e1;
-      border-radius: 8px;
-      overflow: visible;
-      margin: 92px clamp(58px, 8vw, 125px) 110px;
     }
-    .schedule-wrap::before {
+    .branch-schedule-area::before {
       content: "";
       position: absolute;
-      inset: -78px -108px -92px;
-      z-index: -1;
+      inset: 0;
+      z-index: 0;
       pointer-events: none;
       background-color: #fff;
       background-repeat: repeat;
       background-position: center center;
       background-size: 900px 600px;
-      border-radius: 20px;
       opacity: 0.9;
     }
-    html[data-branch="rabochaya"] .schedule-wrap::before {
+    html[data-branch="rabochaya"] .branch-schedule-area::before {
       background-image: url("background-rabochaya.png");
     }
-    html[data-branch="kotovskogo"] .schedule-wrap::before {
+    html[data-branch="kotovskogo"] .branch-schedule-area::before {
       background-image: url("background-kotovskogo.png");
+    }
+
+    .branch-schedule-area > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    .branch-switch {
+      background: rgba(255,255,255,0.82);
+    }
+
+    .schedule-wrap {
+      position: relative;
+      background: #fff;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      overflow: hidden;
+      margin: 76px clamp(58px, 8vw, 125px) 0;
     }
     .schedule-head,
     .schedule-row { position: relative; z-index: 1; }
@@ -117,8 +134,9 @@
       .topbar { border: none; padding: 0 0 4px 0; margin-bottom: 4px; }
       .day-label { font-size: 14px; margin: 0; }
       .stats { font-size: 12px; }
+      .branch-schedule-area { padding: 0; background: #fff; }
+      .branch-schedule-area::before { display: none; }
       .schedule-wrap { border: 1px solid #94a3b8; border-radius: 4px; margin: 0; overflow: visible; }
-      .schedule-wrap::before { display: none; }
       .schedule-head, .schedule-row { grid-template-columns: 56px 1fr 1fr; page-break-inside: avoid; }
       .schedule-head div { padding: 3px 6px; font-size: 11px; }
       .time-cell { padding: 1px 4px; font-size: 11px; }
@@ -128,22 +146,26 @@
       .busy-top { font-size: 10.5px; line-height: 1.2; }
     }
     @media (max-width: 700px) {
-      .schedule-wrap {
-        margin: 72px 18px 82px;
+      .branch-schedule-area {
+        padding: 6px 0 82px;
+        border-radius: 10px;
       }
-      .schedule-wrap::before {
-        inset: -58px -22px -68px;
+      .branch-schedule-area::before {
         background-size: 620px 420px;
-        border-radius: 16px;
+      }
+      .schedule-wrap {
+        margin: 54px 18px 0;
       }
     }
     @media (max-width: 420px) {
-      .schedule-wrap {
-        margin: 62px 8px 72px;
+      .branch-schedule-area {
+        padding: 4px 0 68px;
       }
-      .schedule-wrap::before {
-        inset: -48px -12px -58px;
+      .branch-schedule-area::before {
         background-size: 520px 360px;
+      }
+      .schedule-wrap {
+        margin: 46px 8px 0;
       }
     }
   </style>
@@ -174,10 +196,11 @@
         <button type="button" class="btn-sm" id="exportCsv">Скачать Excel (CSV)</button>
       </div>
     </div>
-    <div class="branch-switch" aria-label="Выбор подразделения">
-      <button type="button" class="branch-btn active" data-branch="rabochaya">Рабочая</button>
-      <button type="button" class="branch-btn" data-branch="kotovskogo">Котовского</button>
-    </div>
+    <div class="branch-schedule-area">
+      <div class="branch-switch" aria-label="Выбор подразделения">
+        <button type="button" class="branch-btn active" data-branch="rabochaya">Рабочая</button>
+        <button type="button" class="branch-btn" data-branch="kotovskogo">Котовского</button>
+      </div>
     <div class="schedule-wrap">
       <div class="schedule-head">
         <div>Время</div>
@@ -185,6 +208,7 @@
         <div>Пост 2</div>
       </div>
       <div id="scheduleBody"></div>
+    </div>
     </div>
   </main>
   <div class="modal-backdrop" id="modalBackdrop">

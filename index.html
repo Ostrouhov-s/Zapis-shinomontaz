@@ -10,7 +10,6 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#0f172a" />
   <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="Шиномонтаж" />
   <title>Шиномонтаж — График постов на день</title>
   <style>
@@ -39,29 +38,28 @@
     #branchLabel { font-weight: 700; color: #fff; }
     @media (max-width: 700px) { .branch-switch { grid-template-columns: 1fr; gap: 8px; } .branch-btn { min-height: 48px; } }
 
-    /* Фон расписания по подразделению. Логотипы находятся отдельным слоем,
-       поэтому не перехватывают клики и не вращают само расписание. */
+    /* Подложка филиала теперь находится ВОКРУГ таблицы, а не под её строками. */
     .schedule-wrap {
       position: relative;
       isolation: isolate;
-      background: #fff; /* белая основа; PNG водяного знака прозрачные */
+      background: #fff;
       border: 1px solid #cbd5e1;
       border-radius: 8px;
-      overflow: hidden;
+      overflow: visible;
+      margin: 92px clamp(58px, 8vw, 125px) 110px;
     }
-    /* Водяной знак расписания: отдельный слой под всеми ячейками.
-       Выбор подразделения задаётся data-branch на <html>, поэтому фон
-       переключается через data-branch и корректно меняется при клике. */
     .schedule-wrap::before {
       content: "";
       position: absolute;
-      inset: 0;
-      z-index: 0;
+      inset: -78px -108px -92px;
+      z-index: -1;
       pointer-events: none;
+      background-color: #fff;
       background-repeat: repeat;
       background-position: center center;
       background-size: 900px 600px;
-      opacity: 1;
+      border-radius: 20px;
+      opacity: 0.9;
     }
     html[data-branch="rabochaya"] .schedule-wrap::before {
       background-image: url("background-rabochaya.png");
@@ -72,7 +70,6 @@
     .schedule-head,
     .schedule-row { position: relative; z-index: 1; }
     .schedule-row { background: transparent; }
-
     .schedule-head { display: grid; grid-template-columns: 70px 1fr 1fr; background: #1e293b; color: #fff; font-weight: 600; }
     .schedule-head div { padding: 6px 10px; font-size: 13px; border-right: 1px solid #334155; }
     .schedule-row { display: grid; grid-template-columns: 70px 1fr 1fr; border-top: 1px solid #e2e8f0; }
@@ -120,7 +117,8 @@
       .topbar { border: none; padding: 0 0 4px 0; margin-bottom: 4px; }
       .day-label { font-size: 14px; margin: 0; }
       .stats { font-size: 12px; }
-      .schedule-wrap { border: 1px solid #94a3b8; border-radius: 4px; }
+      .schedule-wrap { border: 1px solid #94a3b8; border-radius: 4px; margin: 0; overflow: visible; }
+      .schedule-wrap::before { display: none; }
       .schedule-head, .schedule-row { grid-template-columns: 56px 1fr 1fr; page-break-inside: avoid; }
       .schedule-head div { padding: 3px 6px; font-size: 11px; }
       .time-cell { padding: 1px 4px; font-size: 11px; }
@@ -128,7 +126,25 @@
       .free-slot, .past-slot { padding: 2px; font-size: 10px; border-radius: 3px; }
       .busy-slot { padding: 2px 6px; border-radius: 3px; gap: 0; }
       .busy-top { font-size: 10.5px; line-height: 1.2; }
-      .schedule-wrap::before { opacity: 0.72; }
+    }
+    @media (max-width: 700px) {
+      .schedule-wrap {
+        margin: 72px 18px 82px;
+      }
+      .schedule-wrap::before {
+        inset: -58px -22px -68px;
+        background-size: 620px 420px;
+        border-radius: 16px;
+      }
+    }
+    @media (max-width: 420px) {
+      .schedule-wrap {
+        margin: 62px 8px 72px;
+      }
+      .schedule-wrap::before {
+        inset: -48px -12px -58px;
+        background-size: 520px 360px;
+      }
     }
   </style>
 </head>
@@ -266,7 +282,6 @@
         var branch = active && active.dataset.branch === 'kotovskogo' ? 'kotovskogo' : 'rabochaya';
         document.documentElement.setAttribute('data-branch', branch);
       }
-
       syncBranchBackground();
 
       document.querySelectorAll('.branch-btn').forEach(function (btn) {

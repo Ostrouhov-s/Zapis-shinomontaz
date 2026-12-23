@@ -158,7 +158,23 @@
     html.schedule-mode .schedule-branch-label { display: inline; }
     html.schedule-mode .branch-schedule-area { padding-top: 0; }
     html.schedule-mode .schedule-wrap { margin-top: 0; width: min(1040px, calc(100% - 24px)); }
-    html.schedule-mode .topbar { margin-bottom: 4px; }
+    html.schedule-mode .topbar {
+      margin-bottom: 4px;
+      flex-wrap: nowrap;
+      justify-content: flex-start;
+      overflow-x: auto;
+      overflow-y: hidden;
+      white-space: nowrap;
+      scrollbar-width: thin;
+    }
+    html.schedule-mode .date-nav,
+    html.schedule-mode .stats {
+      flex-wrap: nowrap;
+      flex-shrink: 0;
+    }
+    html.schedule-mode .schedule-branch-label {
+      flex-shrink: 0;
+    }
   </style>
 </head>
 <body>

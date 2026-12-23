@@ -54,7 +54,8 @@
       width: 100vw;
       margin-left: calc(50% - 50vw);
       margin-top: 0;
-      padding: 8px 0 110px;
+      padding: 8px 0 140px;
+      min-height: calc(100vh - 110px);
       border-radius: 12px;
       overflow: hidden;
       background: #fff;
@@ -66,9 +67,9 @@
       z-index: 0;
       pointer-events: none;
       background-color: #fff;
-      background-repeat: repeat;
+      background-repeat: round;
       background-position: center center;
-      background-size: 700px 467px;
+      background-size: 700px 420px;
       opacity: 0.45;
     }
     html[data-branch="rabochaya"] .branch-schedule-area::before { background-image: url("background-rabochaya.png"); }
@@ -137,8 +138,8 @@
       .busy-top { font-size: 10.5px; line-height: 1.2; }
     }
     @media (max-width: 700px) {
-      .branch-schedule-area { padding: 6px 0 82px; border-radius: 10px; }
-      .branch-schedule-area::before { background-size: 310px 210px; background-position: center center; background-size: 520px 347px; }
+      .branch-schedule-area { padding: 6px 0 110px; min-height: calc(100vh - 90px); border-radius: 10px; }
+      .branch-schedule-area::before { background-size: 520px 312px; background-position: center center; }
       .schedule-wrap { width: calc(100% - 20px); margin: 54px auto 0; }
       .topbar { gap: 4px; }
     }
@@ -158,8 +159,8 @@
     }
 
     @media (max-width: 420px) {
-      .branch-schedule-area { padding: 4px 0 68px; }
-      .branch-schedule-area::before { background-size: 260px 180px; background-position: center center; background-size: 420px 280px; }
+      .branch-schedule-area { padding: 4px 0 90px; min-height: calc(100vh - 70px); }
+      .branch-schedule-area::before { background-size: 420px 252px; background-position: center center; }
       .schedule-wrap { width: calc(100% - 12px); margin: 46px auto 0; }
       .view-mode-btn { padding: 4px 6px; font-size: 11px; }
       .schedule-branch-label { font-size: 11.5px; }

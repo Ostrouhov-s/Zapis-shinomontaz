@@ -165,6 +165,54 @@
       .schedule-branch-label { font-size: 11.5px; }
     }
 
+    /* Обычный режим: верхняя панель всегда одной строкой.
+       Компактируем интервалы, чтобы все элементы помещались на ПК. */
+    html:not(.schedule-mode) .topbar {
+      flex-wrap: nowrap;
+      justify-content: flex-start;
+      gap: 5px;
+      padding: 5px 8px;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+    html:not(.schedule-mode) .date-nav,
+    html:not(.schedule-mode) .stats {
+      flex-wrap: nowrap;
+      gap: 4px;
+      font-size: 12px;
+      min-width: 0;
+    }
+    html:not(.schedule-mode) .date-nav {
+      flex: 1 1 auto;
+    }
+    html:not(.schedule-mode) .stats {
+      flex: 0 1 auto;
+      margin-left: auto;
+    }
+    html:not(.schedule-mode) .btn-sm {
+      padding: 3px 7px;
+      font-size: 11.5px;
+      line-height: 1.15;
+      white-space: nowrap;
+    }
+    html:not(.schedule-mode) input[type="date"] {
+      padding: 2px 6px;
+      font-size: 12px;
+      flex-shrink: 0;
+    }
+    html:not(.schedule-mode) .day-label,
+    html:not(.schedule-mode) .schedule-branch-label {
+      white-space: nowrap;
+    }
+    html:not(.schedule-mode) .view-mode-switch {
+      gap: 1px;
+      padding: 1px;
+    }
+    html:not(.schedule-mode) .view-mode-btn {
+      padding: 3px 6px;
+      font-size: 11px;
+    }
+
     /* Режим расписания: оставляем тонкую панель даты/навигации,
        скрываем большую шапку и крупный выбор подразделения. */
     html.schedule-mode header { display: none; }

@@ -140,9 +140,23 @@
       .branch-schedule-area { padding: 6px 0 82px; border-radius: 10px; }
       .branch-schedule-area::before { background-size: 310px 210px; background-position: center center; background-size: 520px 347px; }
       .schedule-wrap { width: calc(100% - 20px); margin: 54px auto 0; }
-      .topbar { gap: 6px; }
-      .view-mode-switch { margin-left: auto; }
+      .topbar { gap: 4px; }
     }
+    @media (max-width: 1250px) {
+      html.schedule-mode .topbar {
+        padding-left: 4px;
+        padding-right: 4px;
+        gap: 3px;
+      }
+      html.schedule-mode .date-nav,
+      html.schedule-mode .stats { gap: 3px; font-size: 11px; }
+      html.schedule-mode .btn-sm { padding-left: 5px; padding-right: 5px; font-size: 10.5px; }
+      html.schedule-mode input[type="date"] { padding-left: 4px; padding-right: 4px; font-size: 11px; }
+      html.schedule-mode .day-label,
+      html.schedule-mode .schedule-branch-label { font-size: 11px; }
+      html.schedule-mode .view-mode-btn { padding-left: 5px; padding-right: 5px; font-size: 10.5px; }
+    }
+
     @media (max-width: 420px) {
       .branch-schedule-area { padding: 4px 0 68px; }
       .branch-schedule-area::before { background-size: 260px 180px; background-position: center center; background-size: 420px 280px; }
@@ -158,22 +172,50 @@
     html.schedule-mode .schedule-branch-label { display: inline; }
     html.schedule-mode .branch-schedule-area { padding-top: 0; }
     html.schedule-mode .schedule-wrap { margin-top: 0; width: min(1040px, calc(100% - 24px)); }
+    /* В режиме расписания вся служебная панель помещается в одну строку
+       без горизонтальной прокрутки. Делаем элементы компактнее, но
+       сохраняем все функции: дата, навигация, день, филиал, статистика,
+       PDF, CSV и переключатель режима. */
     html.schedule-mode .topbar {
       margin-bottom: 4px;
+      padding: 4px 6px;
       flex-wrap: nowrap;
       justify-content: flex-start;
-      overflow-x: auto;
-      overflow-y: hidden;
+      gap: 4px;
+      overflow: hidden;
       white-space: nowrap;
-      scrollbar-width: thin;
     }
     html.schedule-mode .date-nav,
     html.schedule-mode .stats {
       flex-wrap: nowrap;
       flex-shrink: 0;
+      gap: 4px;
+      font-size: 11.5px;
+    }
+    html.schedule-mode .btn-sm {
+      padding: 3px 7px;
+      font-size: 11px;
+      line-height: 1.15;
+    }
+    html.schedule-mode input[type="date"] {
+      padding: 2px 6px;
+      font-size: 11.5px;
+    }
+    html.schedule-mode .day-label {
+      font-size: 12px;
+      margin-left: 2px;
     }
     html.schedule-mode .schedule-branch-label {
       flex-shrink: 0;
+      font-size: 12px;
+    }
+    html.schedule-mode .view-mode-switch {
+      gap: 1px;
+      padding: 1px;
+    }
+    html.schedule-mode .view-mode-btn {
+      padding: 3px 6px;
+      font-size: 11px;
     }
   </style>
 </head>

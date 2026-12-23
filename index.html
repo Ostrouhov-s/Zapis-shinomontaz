@@ -38,6 +38,13 @@
     #branchLabel { font-weight: 700; color: #fff; }
     @media (max-width: 700px) { .branch-switch { grid-template-columns: 1fr; gap: 8px; } .branch-btn { min-height: 48px; } }
 
+    /* Переключатель режима */
+    .view-mode-switch { display: inline-flex; align-items: center; gap: 2px; padding: 2px; border: 1px solid #cbd5e1; background: #f8fafc; border-radius: 7px; flex-shrink: 0; }
+    .view-mode-btn { border: 0; background: transparent; color: #475569; border-radius: 5px; padding: 4px 8px; font: inherit; font-size: 12px; line-height: 1.2; cursor: pointer; white-space: nowrap; }
+    .view-mode-btn:hover { background: #e2e8f0; }
+    .view-mode-btn.active { background: #0f172a; color: #fff; font-weight: 700; }
+    .schedule-branch-label { display: none; font-size: 12.5px; font-weight: 700; color: #334155; white-space: nowrap; }
+
     /* Общая область фона филиала: покрывает всё пространство вокруг расписания. */
     /* Фон филиала занимает всю ширину экрана, а содержимое остаётся
        в привычной центральной области. */
@@ -64,40 +71,12 @@
       background-size: 700px 467px;
       opacity: 0.45;
     }
-    html[data-branch="rabochaya"] .branch-schedule-area::before {
-      background-image: url("background-rabochaya.png");
-    }
-    html[data-branch="kotovskogo"] .branch-schedule-area::before {
-      background-image: url("background-kotovskogo.png");
-    }
-
-    .branch-schedule-area > * {
-      position: relative;
-      z-index: 1;
-      width: min(1200px, calc(100% - 24px));
-      margin-left: auto;
-      margin-right: auto;
-    }
-
-    .branch-switch {
-      background: #fff;
-      position: relative;
-      z-index: 2;
-    }
-
-    .schedule-wrap {
-      position: relative;
-      width: min(1040px, calc(100% - 36px));
-      background: #fff !important;
-      border: 1px solid #cbd5e1;
-      border-radius: 8px;
-      overflow: hidden;
-      margin: 76px auto 0;
-      z-index: 2;
-      isolation: isolate;
-    }
-    .schedule-head,
-    .schedule-row { position: relative; z-index: 1; }
+    html[data-branch="rabochaya"] .branch-schedule-area::before { background-image: url("background-rabochaya.png"); }
+    html[data-branch="kotovskogo"] .branch-schedule-area::before { background-image: url("background-kotovskogo.png"); }
+    .branch-schedule-area > * { position: relative; z-index: 1; width: min(1200px, calc(100% - 24px)); margin-left: auto; margin-right: auto; }
+    .branch-switch { background: #fff; position: relative; z-index: 2; }
+    .schedule-wrap { position: relative; width: min(1040px, calc(100% - 36px)); background: #fff !important; border: 1px solid #cbd5e1; border-radius: 8px; overflow: hidden; margin: 76px auto 0; z-index: 2; isolation: isolate; }
+    .schedule-head, .schedule-row { position: relative; z-index: 1; }
     .schedule-row { background: #fff; }
     .schedule-head { display: grid; grid-template-columns: 70px 1fr 1fr; background: #1e293b; color: #fff; font-weight: 600; }
     .schedule-head div { padding: 6px 10px; font-size: 13px; border-right: 1px solid #334155; }
@@ -141,7 +120,7 @@
     @page { size: A4 portrait; margin: 5mm; }
     @media print {
       body { background: #fff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; margin: 0; }
-      header, .date-nav button, .date-nav input, .stats button, .busy-actions, .modal-backdrop, .branch-switch { display: none !important; }
+      header, .date-nav button, .date-nav input, .stats button, .busy-actions, .modal-backdrop, .branch-switch, .view-mode-switch { display: none !important; }
       .container { max-width: 100%; margin: 0; padding: 0; }
       .topbar { border: none; padding: 0 0 4px 0; margin-bottom: 4px; }
       .day-label { font-size: 14px; margin: 0; }
@@ -158,34 +137,28 @@
       .busy-top { font-size: 10.5px; line-height: 1.2; }
     }
     @media (max-width: 700px) {
-      .branch-schedule-area {
-        padding: 6px 0 82px;
-        border-radius: 10px;
-      }
-      .branch-schedule-area::before {
-        background-size: 310px 210px;
-        background-position: center center;
-        background-size: 520px 347px;
-      }
-      .schedule-wrap {
-        width: calc(100% - 20px);
-        margin: 54px auto 0;
-      }
+      .branch-schedule-area { padding: 6px 0 82px; border-radius: 10px; }
+      .branch-schedule-area::before { background-size: 310px 210px; background-position: center center; background-size: 520px 347px; }
+      .schedule-wrap { width: calc(100% - 20px); margin: 54px auto 0; }
+      .topbar { gap: 6px; }
+      .view-mode-switch { margin-left: auto; }
     }
     @media (max-width: 420px) {
-      .branch-schedule-area {
-        padding: 4px 0 68px;
-      }
-      .branch-schedule-area::before {
-        background-size: 260px 180px;
-        background-position: center center;
-        background-size: 420px 280px;
-      }
-      .schedule-wrap {
-        width: calc(100% - 12px);
-        margin: 46px auto 0;
-      }
+      .branch-schedule-area { padding: 4px 0 68px; }
+      .branch-schedule-area::before { background-size: 260px 180px; background-position: center center; background-size: 420px 280px; }
+      .schedule-wrap { width: calc(100% - 12px); margin: 46px auto 0; }
+      .view-mode-btn { padding: 4px 6px; font-size: 11px; }
+      .schedule-branch-label { font-size: 11.5px; }
     }
+
+    /* Режим расписания: оставляем тонкую панель даты/навигации,
+       скрываем большую шапку и крупный выбор подразделения. */
+    html.schedule-mode header { display: none; }
+    html.schedule-mode .branch-switch { display: none; }
+    html.schedule-mode .schedule-branch-label { display: inline; }
+    html.schedule-mode .branch-schedule-area { padding-top: 0; }
+    html.schedule-mode .schedule-wrap { margin-top: 0; width: min(1040px, calc(100% - 24px)); }
+    html.schedule-mode .topbar { margin-bottom: 4px; }
   </style>
 </head>
 <body>
@@ -207,11 +180,16 @@
         <button type="button" class="btn-sm" id="nextDay">След. день →</button>
         <button type="button" class="btn-sm" id="todayBtn">Сегодня</button>
         <span class="day-label" id="dayLabel"></span>
+        <span class="schedule-branch-label" id="scheduleBranchLabel"></span>
       </div>
       <div class="stats">
         <span id="statsText"></span>
         <button type="button" class="btn-sm" id="printDay">Печать / PDF (А4)</button>
         <button type="button" class="btn-sm" id="exportCsv">Скачать Excel (CSV)</button>
+        <div class="view-mode-switch" role="group" aria-label="Режим отображения">
+          <button type="button" class="view-mode-btn" id="normalModeBtn">Обычный</button>
+          <button type="button" class="view-mode-btn" id="scheduleModeBtn">📋 Расписание</button>
+        </div>
       </div>
     </div>
     <div class="branch-schedule-area">
@@ -219,14 +197,14 @@
         <button type="button" class="branch-btn active" data-branch="rabochaya">Рабочая</button>
         <button type="button" class="branch-btn" data-branch="kotovskogo">Котовского</button>
       </div>
-    <div class="schedule-wrap">
-      <div class="schedule-head">
-        <div>Время</div>
-        <div>Пост 1</div>
-        <div>Пост 2</div>
+      <div class="schedule-wrap">
+        <div class="schedule-head">
+          <div>Время</div>
+          <div>Пост 1</div>
+          <div>Пост 2</div>
+        </div>
+        <div id="scheduleBody"></div>
       </div>
-      <div id="scheduleBody"></div>
-    </div>
     </div>
   </main>
   <div class="modal-backdrop" id="modalBackdrop">
@@ -323,20 +301,39 @@
         var active = document.querySelector('.branch-btn.active');
         var branch = active && active.dataset.branch === 'kotovskogo' ? 'kotovskogo' : 'rabochaya';
         document.documentElement.setAttribute('data-branch', branch);
+        var label = document.getElementById('scheduleBranchLabel');
+        if (label) label.textContent = branch === 'kotovskogo' ? 'Котовского' : 'Рабочая';
       }
       syncBranchBackground();
-
       document.querySelectorAll('.branch-btn').forEach(function (btn) {
-        btn.addEventListener('click', function () {
-          setTimeout(syncBranchBackground, 0);
-        });
-
+        btn.addEventListener('click', function () { setTimeout(syncBranchBackground, 0); });
         if (window.MutationObserver) {
-          new MutationObserver(syncBranchBackground).observe(btn, {
-            attributes: true,
-            attributeFilter: ['class']
-          });
+          new MutationObserver(syncBranchBackground).observe(btn, { attributes: true, attributeFilter: ['class'] });
         }
+      });
+
+      var root = document.documentElement;
+      var normalBtn = document.getElementById('normalModeBtn');
+      var scheduleBtn = document.getElementById('scheduleModeBtn');
+      var modeKey = 'tire_shop_view_mode_v1';
+
+      function applyViewMode(mode) {
+        var schedule = mode === 'schedule';
+        root.classList.toggle('schedule-mode', schedule);
+        if (normalBtn) normalBtn.classList.toggle('active', !schedule);
+        if (scheduleBtn) scheduleBtn.classList.toggle('active', schedule);
+        try { localStorage.setItem(modeKey, schedule ? 'schedule' : 'normal'); } catch (e) {}
+        syncBranchBackground();
+      }
+
+      var savedMode = 'normal';
+      try { savedMode = localStorage.getItem(modeKey) === 'schedule' ? 'schedule' : 'normal'; } catch (e) {}
+      applyViewMode(savedMode);
+
+      if (normalBtn) normalBtn.addEventListener('click', function () { applyViewMode('normal'); });
+      if (scheduleBtn) scheduleBtn.addEventListener('click', function () { applyViewMode('schedule'); });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && root.classList.contains('schedule-mode')) applyViewMode('normal');
       });
     })();
   </script>

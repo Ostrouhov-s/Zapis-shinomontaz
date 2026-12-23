@@ -54,8 +54,7 @@
       width: 100vw;
       margin-left: calc(50% - 50vw);
       margin-top: 0;
-      padding: 8px 0 140px;
-      min-height: calc(100vh - 110px);
+      padding: 8px 0 110px;
       border-radius: 12px;
       overflow: hidden;
       background: #fff;
@@ -67,9 +66,9 @@
       z-index: 0;
       pointer-events: none;
       background-color: #fff;
-      background-repeat: round;
+      background-repeat: repeat;
       background-position: center center;
-      background-size: 700px 420px;
+      background-size: 700px 467px;
       opacity: 0.45;
     }
     html[data-branch="rabochaya"] .branch-schedule-area::before { background-image: url("background-rabochaya.png"); }
@@ -138,8 +137,8 @@
       .busy-top { font-size: 10.5px; line-height: 1.2; }
     }
     @media (max-width: 700px) {
-      .branch-schedule-area { padding: 6px 0 110px; min-height: calc(100vh - 90px); border-radius: 10px; }
-      .branch-schedule-area::before { background-size: 520px 312px; background-position: center center; }
+      .branch-schedule-area { padding: 6px 0 82px; border-radius: 10px; }
+      .branch-schedule-area::before { background-size: 310px 210px; background-position: center center; background-size: 520px 347px; }
       .schedule-wrap { width: calc(100% - 20px); margin: 54px auto 0; }
       .topbar { gap: 4px; }
     }
@@ -159,11 +158,121 @@
     }
 
     @media (max-width: 420px) {
-      .branch-schedule-area { padding: 4px 0 90px; min-height: calc(100vh - 70px); }
-      .branch-schedule-area::before { background-size: 420px 252px; background-position: center center; }
+      .branch-schedule-area { padding: 4px 0 68px; }
+      .branch-schedule-area::before { background-size: 260px 180px; background-position: center center; background-size: 420px 280px; }
       .schedule-wrap { width: calc(100% - 12px); margin: 46px auto 0; }
       .view-mode-btn { padding: 4px 6px; font-size: 11px; }
       .schedule-branch-label { font-size: 11.5px; }
+    }
+
+    /* Телефон + режим расписания: две компактные строки без наложения элементов. */
+    @media (max-width: 700px) {
+      html.schedule-mode .topbar {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 3px;
+        padding: 3px 4px;
+        overflow: hidden;
+      }
+
+      html.schedule-mode .date-nav,
+      html.schedule-mode .stats {
+        min-width: 0;
+        width: 100%;
+        flex-wrap: nowrap;
+        overflow: hidden;
+        gap: 2px;
+      }
+
+      html.schedule-mode .date-nav {
+        justify-content: space-between;
+      }
+
+      html.schedule-mode .stats {
+        justify-content: space-between;
+      }
+
+      html.schedule-mode .date-nav .btn-sm,
+      html.schedule-mode .stats .btn-sm {
+        flex: 0 0 auto;
+        padding: 2px 4px;
+        font-size: 9px;
+        line-height: 1.1;
+      }
+
+      html.schedule-mode input[type="date"] {
+        width: 82px;
+        min-width: 82px;
+        padding: 2px 3px;
+        font-size: 10px;
+      }
+
+      html.schedule-mode #prevDay,
+      html.schedule-mode #nextDay {
+        width: 50px;
+        min-width: 50px;
+        overflow: hidden;
+        white-space: nowrap;
+      }
+
+      html.schedule-mode #todayBtn {
+        width: 48px;
+        min-width: 48px;
+      }
+
+      html.schedule-mode .day-label {
+        min-width: 18px;
+        max-width: 18px;
+        margin-left: 0;
+        overflow: hidden;
+        white-space: nowrap;
+        font-size: 10px;
+        flex: 0 0 18px;
+      }
+
+      html.schedule-mode .schedule-branch-label {
+        min-width: 50px;
+        max-width: 55px;
+        overflow: hidden;
+        white-space: nowrap;
+        font-size: 9.5px;
+        flex: 0 0 auto;
+      }
+
+      html.schedule-mode .stats #statsText {
+        min-width: 0;
+        flex: 1 1 auto;
+        overflow: hidden;
+        white-space: nowrap;
+        font-size: 9px;
+      }
+
+      html.schedule-mode .view-mode-switch {
+        flex: 0 0 auto;
+        gap: 1px;
+        padding: 1px;
+      }
+
+      html.schedule-mode .view-mode-btn {
+        padding: 2px 4px;
+        font-size: 9px;
+        line-height: 1.1;
+      }
+    }
+
+    @media (max-width: 380px) {
+      html.schedule-mode .topbar { padding-left: 3px; padding-right: 3px; }
+      html.schedule-mode .date-nav,
+      html.schedule-mode .stats { gap: 1px; }
+      html.schedule-mode .date-nav .btn-sm,
+      html.schedule-mode .stats .btn-sm { padding-left: 3px; padding-right: 3px; font-size: 8.5px; }
+      html.schedule-mode input[type="date"] { width: 76px; min-width: 76px; font-size: 9.5px; }
+      html.schedule-mode #prevDay,
+      html.schedule-mode #nextDay { width: 47px; min-width: 47px; }
+      html.schedule-mode #todayBtn { width: 45px; min-width: 45px; }
+      html.schedule-mode .schedule-branch-label { min-width: 46px; max-width: 50px; font-size: 9px; }
+      html.schedule-mode .stats #statsText { font-size: 8.5px; }
+      html.schedule-mode .view-mode-btn { font-size: 8.5px; padding-left: 3px; padding-right: 3px; }
     }
 
     /* Обычный режим: верхняя панель всегда одной строкой.
@@ -420,6 +529,44 @@
       });
 
       var root = document.documentElement;
+
+      /* На телефоне сокращаем только подпись дня: полная подпись
+         возвращается автоматически при переходе на широкий экран. */
+      var dayLabelEl = document.getElementById('dayLabel');
+      function syncMobileDayLabel() {
+        if (!dayLabelEl) return;
+        var isMobile = window.matchMedia('(max-width: 700px)').matches;
+        var full = dayLabelEl.textContent.trim();
+        var shortMap = {
+          'Понедельник': 'Пн',
+          'Вторник': 'Вт',
+          'Среда': 'Ср',
+          'Четверг': 'Чт',
+          'Пятница': 'Пт',
+          'Суббота': 'Сб',
+          'Воскресенье': 'Вс'
+        };
+
+        if (isMobile) {
+          if (full.length > 2) {
+            dayLabelEl.dataset.fullDay = full;
+            var dayName = full.split(' ')[0];
+            dayLabelEl.textContent = shortMap[dayName] || dayName.slice(0, 2);
+          }
+        } else if (dayLabelEl.dataset.fullDay) {
+          dayLabelEl.textContent = dayLabelEl.dataset.fullDay;
+          delete dayLabelEl.dataset.fullDay;
+        }
+      }
+
+      if (dayLabelEl && window.MutationObserver) {
+        new MutationObserver(function () {
+          setTimeout(syncMobileDayLabel, 0);
+        }).observe(dayLabelEl, { childList: true, characterData: true, subtree: true });
+      }
+      window.addEventListener('resize', syncMobileDayLabel);
+      setTimeout(syncMobileDayLabel, 0);
+
       var normalBtn = document.getElementById('normalModeBtn');
       var scheduleBtn = document.getElementById('scheduleModeBtn');
       var modeKey = 'tire_shop_view_mode_v1';

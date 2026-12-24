@@ -360,8 +360,11 @@ function renderCell(dateStr, time, post, booking) {
   const durBadge = booking.duration === 60 ? ' [1 час]' : '';
   const services = Array.isArray(booking.services) ? booking.services : [];
   return '<div class="busy-slot' + doneClass + '" style="cursor:pointer" title="Нажмите, чтобы изменить запись" onclick="openEditModal(\'' + booking.id + '\')">' +
-    '<div><div class="busy-top"><span>' + (booking.car || 'Авто без номера') + ' • ' + (booking.radius || 'Сервис') + '</span>' + durBadge + '</span>' +
-    '<span class="busy-price">' + Number(booking.total || 0).toLocaleString('ru-RU') + ' ₽</span></div>' +
+'<div><div class="busy-top">' +
+'<span class="busy-car">' + (booking.car || 'Авто без номера') + '</span>' +
+'<span class="busy-radius">' + (booking.radius || 'Сервис') + '</span>' +
+'<span class="busy-price">' + Number(booking.total || 0).toLocaleString('ru-RU') + ' ₽</span>' +
+'</div>' +
     '<div class="busy-info">' + clientInfo + '</div>' +
     '<div class="busy-services">' + services.join(', ') + '</div></div>' +
     '<div class="busy-actions">' + 

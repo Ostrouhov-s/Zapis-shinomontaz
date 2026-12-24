@@ -52,9 +52,10 @@ input[type=date]{padding:3px 8px;border:1px solid #cbd5e1;border-radius:6px;font
   inset:0;
   z-index:0;
   pointer-events:none;
-  background-repeat:repeat;
+  background-repeat:no-repeat;
   background-position:center top;
-  background-size:700px 467px;
+  background-size:cover;
+  background-attachment:fixed;
   opacity:0.95;
 }
 html[data-branch="rabochaya"] .branch-schedule-area::before{background-image:url("background-rabochaya.png")}
@@ -139,8 +140,16 @@ html.schedule-mode .branch-switch{display:none}
 html.schedule-mode .schedule-branch-label{display:inline}
 html.schedule-mode .branch-schedule-area{padding-top:0}
 html.schedule-mode .schedule-wrap{margin-top:0;width:min(1040px,calc(100% - 24px))}
+@media(min-width:701px){
+ html.schedule-mode .topbar{flex-wrap:nowrap;gap:6px}
+ html.schedule-mode .date-nav,html.schedule-mode .stats{min-width:0;flex-wrap:nowrap;gap:4px;white-space:nowrap}
+ html.schedule-mode .stats #statsText{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ html.schedule-mode .date-nav .btn-sm,html.schedule-mode .stats .btn-sm{padding:3px 7px;font-size:11.5px;line-height:1.1}
+ html.schedule-mode input[type=date]{padding:2px 6px;font-size:12px}
+ html.schedule-mode .view-mode-btn{padding:3px 7px;font-size:11.5px}
+}
 @media(max-width:700px){
- html.schedule-mode .topbar{display:grid;grid-template-columns:minmax(0,1fr);gap:3px;padding:3px 4px;overflow:hidden}
+ html.schedule-mode .topbar{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;gap:3px;padding:3px 4px;overflow:hidden}
  html.schedule-mode .date-nav,html.schedule-mode .stats{min-width:0;width:100%;flex-wrap:nowrap;overflow:hidden;gap:2px}
  html.schedule-mode .date-nav{justify-content:space-between}
  html.schedule-mode .stats{justify-content:space-between}

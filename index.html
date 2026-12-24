@@ -121,6 +121,10 @@ html[data-branch="kotovskogo"] .branch-schedule-area::before{background-image:ur
  .branch-schedule-area::before{display:none}
  .schedule-wrap{width:100%;border:1px solid #94a3b8;margin:0 auto}
 }
+@media(min-width:701px){
+ .topbar{flex-wrap:nowrap}
+ .date-nav,.stats{flex-wrap:nowrap;min-width:0}
+}
 @media(max-width:700px){
  .brand img{width:40px;height:40px}
  .branch-switch{grid-template-columns:1fr;gap:8px}

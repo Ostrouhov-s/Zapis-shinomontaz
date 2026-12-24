@@ -1,595 +1,284 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <!-- PWA / favicon -->
-  <link rel="icon" type="image/png" sizes="32x32" href="favicon.png" />
-  <link rel="icon" type="image/x-icon" href="favicon.ico" />
-  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
-  <link rel="manifest" href="manifest.json" />
-  <meta name="theme-color" content="#0f172a" />
-  <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-title" content="Шиномонтаж" />
-  <title>Шиномонтаж — График постов на день</title>
-  <style>
-    * { box-sizing: border-box; }
-    body { font-family: system-ui, -apple-system, sans-serif; background: #f1f5f9; color: #0f172a; margin: 0; }
-    header { background: #0f172a; color: #fff; padding: 8px 16px; display: flex; justify-content: space-between; align-items: center; }
-    header h1 { font-size: 16px; margin: 0; }
-    .brand { display:flex; align-items:center; gap:10px; min-width:0; }
-    .brand img { width:48px; height:48px; object-fit:contain; background:#fff; border-radius:6px; padding:2px; flex-shrink:0; }
-    @media (max-width:700px) { .brand img { width:40px; height:40px; } }
-    .sub { font-size: 11.5px; color: #94a3b8; }
-    .badge { background: #1e293b; color: #4ade80; padding: 4px 10px; border-radius: 99px; font-size: 12px; font-weight: 600; }
-    .container { margin: 8px auto; max-width: 1200px; padding: 0 12px; }
-    .topbar { background: #fff; padding: 6px 12px; border-radius: 8px; border: 1px solid #cbd5e1; margin-bottom: 8px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
-    .date-nav, .stats { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 13px; }
-    .btn-sm { padding: 4px 10px; border: 1px solid #cbd5e1; background: #fff; border-radius: 6px; cursor: pointer; font-size: 12.5px; font-weight: 500; }
-    .btn-sm:hover { background: #f8fafc; }
-    input[type="date"] { padding: 3px 8px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 13px; }
-    .day-label { font-weight: 600; color: #334155; margin-left: 4px; }
-    .branch-switch { background: #fff; padding: 8px 12px; border-radius: 8px; border: 1px solid #cbd5e1; margin-bottom: 8px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    .branch-btn { min-height: 58px; border: 2px solid #cbd5e1; background: #fff; color: #0f172a; border-radius: 8px; cursor: pointer; font-size: 15px; font-weight: 700; transition: 0.15s; }
-    .branch-btn:hover { background: #f8fafc; border-color: #94a3b8; }
-    .branch-btn.active { background: #0f172a; color: #fff; border-color: #0f172a; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.12); }
-    .branch-caption { font-size: 11px; color: #64748b; margin: -2px 0 6px; text-align: center; }
-    .branch-btn.active + .branch-caption { color: #475569; }
-    #branchLabel { font-weight: 700; color: #fff; }
-    @media (max-width: 700px) { .branch-switch { grid-template-columns: 1fr; gap: 8px; } .branch-btn { min-height: 48px; } }
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<link rel="icon" type="image/png" sizes="32x32" href="favicon.png" />
+<link rel="icon" type="image/x-icon" href="favicon.ico" />
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
+<link rel="manifest" href="manifest.json" />
+<meta name="theme-color" content="#0f172a" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="Шиномонтаж" />
+<title>Шиномонтаж — График постов на день</title>
+<style>
+*{box-sizing:border-box}
+html,body{min-height:100%;margin:0}
+body{font-family:system-ui,-apple-system,sans-serif;background:#f1f5f9;color:#0f172a}
+header{background:#0f172a;color:#fff;padding:8px 16px;display:flex;justify-content:space-between;align-items:center}
+header h1{font-size:16px;margin:0}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand img{width:48px;height:48px;object-fit:contain;background:#fff;border-radius:6px;padding:2px;flex-shrink:0}
+.sub{font-size:11.5px;color:#94a3b8}
+.badge{background:#1e293b;color:#4ade80;padding:4px 10px;border-radius:99px;font-size:12px;font-weight:600}
+.container{margin:8px auto;max-width:1200px;padding:0 12px}
+.topbar{background:#fff;padding:6px 12px;border-radius:8px;border:1px solid #cbd5e1;margin-bottom:8px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px}
+.date-nav,.stats{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13px}
+.btn-sm{padding:4px 10px;border:1px solid #cbd5e1;background:#fff;border-radius:6px;cursor:pointer;font-size:12.5px;font-weight:500}
+input[type=date]{padding:3px 8px;border:1px solid #cbd5e1;border-radius:6px;font-size:13px}
+.day-label{font-weight:600;color:#334155;margin-left:4px}
+.branch-switch{background:#fff;padding:8px 12px;border-radius:8px;border:1px solid #cbd5e1;margin-bottom:8px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.branch-btn{min-height:58px;border:2px solid #cbd5e1;background:#fff;color:#0f172a;border-radius:8px;cursor:pointer;font-size:15px;font-weight:700}
+.branch-btn.active{background:#0f172a;color:#fff;border-color:#0f172a}
+.view-mode-switch{display:inline-flex;align-items:center;gap:2px;padding:2px;border:1px solid #cbd5e1;background:#f8fafc;border-radius:7px;flex-shrink:0}
+.view-mode-btn{border:0;background:transparent;color:#475569;border-radius:5px;padding:4px 8px;font:inherit;font-size:12px;cursor:pointer;white-space:nowrap}
+.view-mode-btn.active{background:#0f172a;color:#fff;font-weight:700}
+.schedule-branch-label{display:none;font-size:12.5px;font-weight:700;color:#334155;white-space:nowrap}
 
-    /* Переключатель режима */
-    .view-mode-switch { display: inline-flex; align-items: center; gap: 2px; padding: 2px; border: 1px solid #cbd5e1; background: #f8fafc; border-radius: 7px; flex-shrink: 0; }
-    .view-mode-btn { border: 0; background: transparent; color: #475569; border-radius: 5px; padding: 4px 8px; font: inherit; font-size: 12px; line-height: 1.2; cursor: pointer; white-space: nowrap; }
-    .view-mode-btn:hover { background: #e2e8f0; }
-    .view-mode-btn.active { background: #0f172a; color: #fff; font-weight: 700; }
-    .schedule-branch-label { display: none; font-size: 12.5px; font-weight: 700; color: #334155; white-space: nowrap; }
-
-    /* Общая область фона филиала: покрывает всё пространство вокруг расписания. */
-    /* Фон филиала занимает всю ширину экрана, а содержимое остаётся
-       в привычной центральной области. */
-    .branch-schedule-area {
-      position: relative;
-      isolation: isolate;
-      width: 100vw;
-      margin-left: calc(50% - 50vw);
-      margin-top: 0;
-      padding: 8px 0 110px;
-      border-radius: 12px;
-      overflow: hidden;
-      background: #fff;
-    }
-    .branch-schedule-area::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      z-index: 0;
-      pointer-events: none;
-      background-color: #fff;
-      background-repeat: repeat;
-      background-position: center center;
-      background-size: 700px 467px;
-      opacity: 0.45;
-    }
-    html[data-branch="rabochaya"] .branch-schedule-area::before { background-image: url("background-rabochaya.png"); }
-    html[data-branch="kotovskogo"] .branch-schedule-area::before { background-image: url("background-kotovskogo.png"); }
-    .branch-schedule-area > * { position: relative; z-index: 1; width: min(1200px, calc(100% - 24px)); margin-left: auto; margin-right: auto; }
-    .branch-switch { background: #fff; position: relative; z-index: 2; }
-    .schedule-wrap { position: relative; width: min(1040px, calc(100% - 36px)); background: #fff !important; border: 1px solid #cbd5e1; border-radius: 8px; overflow: hidden; margin: 76px auto 0; z-index: 2; isolation: isolate; }
-    .schedule-head, .schedule-row { position: relative; z-index: 1; }
-    .schedule-row { background: #fff; }
-    .schedule-head { display: grid; grid-template-columns: 70px 1fr 1fr; background: #1e293b; color: #fff; font-weight: 600; }
-    .schedule-head div { padding: 6px 10px; font-size: 13px; border-right: 1px solid #334155; }
-    .schedule-row { display: grid; grid-template-columns: 70px 1fr 1fr; border-top: 1px solid #e2e8f0; }
-    .time-cell { padding: 1px 6px; font-size: 12.5px; font-weight: 600; background: rgba(248,250,252,0.78); display: flex; align-items: center; justify-content: center; border-right: 1px solid #e2e8f0; }
-    .slot-cell { padding: 1px 6px; min-height: 24px; background: rgba(255,255,255,0.34); border-right: 1px solid #e2e8f0; display: flex; align-items: stretch; }
-    .free-slot { width: 100%; border: 1px dashed #86efac; background: #f0fdf4; color: #166534; font-weight: 600; border-radius: 6px; cursor: pointer; padding: 2px 6px; font-size: 12px; line-height: 1.2; transition: 0.15s; }
-    .free-slot:hover { background: #dcfce7; border-color: #22c55e; color: #14532d; }
-    .past-slot { width: 100%; display: flex; align-items: center; justify-content: center; color: #94a3b8; font-size: 12px; background: #f8fafc; border-radius: 6px; padding: 2px 6px; line-height: 1.2; }
-    .cont-slot { width: 100%; border: 1px dashed #fdba74; background: #fffbeb; color: #9a3412; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; padding: 2px 6px; line-height: 1.2; }
-    .cont-slot.done { background: #f8fafc; border-color: #cbd5e1; color: #64748b; opacity: 0.72; }
-    .busy-slot { width: 100%; background: #eff6ff; border: 1px solid #93c5fd; border-radius: 6px; padding: 2px 8px; min-height: 22px; display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: 8px; cursor: pointer; }
-    .busy-slot.done { background: #f1f5f9; border-color: #cbd5e1; opacity: 0.75; }
-    .busy-top { font-size: 15px; font-weight: 750; display: flex; gap: 8px; align-items: center; }
-    .busy-price { color: #15803d; font-weight: 700; }
-    .busy-info { font-size: 11px; color: #475569; display: inline; margin-right: 6px; }
-    .busy-services { font-size: 12.5px; font-weight: 700; color: #0f172a; display: inline; margin-right: 6px; }
-    .busy-actions { display: flex; gap: 4px; flex-shrink: 0; }
-    .mini-btn { padding: 2px 6px; font-size: 11px; border: 1px solid #cbd5e1; background: #fff; border-radius: 4px; cursor: pointer; }
-    .mini-btn.del { color: #dc2626; border-color: #fecaca; }
-    .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.6); z-index: 1000; overflow-y: auto; padding: 16px; align-items: flex-start; justify-content: center; }
-    .modal-backdrop.open { display: flex; }
-    .modal { background: #fff; width: 100%; max-width: 560px; border-radius: 12px; padding: 16px 20px; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.2); margin: auto; }
-    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
-    .modal-head h2 { margin: 0; font-size: 18px; }
-    .close-x { background: none; border: none; font-size: 24px; cursor: pointer; color: #64748b; line-height: 1; }
-    .slot-banner { background: #fff7ed; border: 1px solid #fed7aa; color: #9a3412; padding: 6px 10px; border-radius: 6px; font-size: 13px; font-weight: 600; margin-bottom: 12px; }
-    .field { margin-bottom: 10px; }
-    .field label { display: block; font-size: 12.5px; font-weight: 600; color: #334155; margin-bottom: 4px; }
-    .field input, .field select { width: 100%; padding: 7px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 13.5px; }
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .wheel-types { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
-    .wt-btn { padding: 7px 8px; border: 1px solid #cbd5e1; background: #fff; border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: 600; display: flex; flex-direction: column; align-items: center; gap: 2px; }
-    .wt-btn.active { background: #0f172a; color: #fff; border-color: #0f172a; }
-    .wt-btn:disabled { opacity: 0.4; cursor: not-allowed; }
-    .wt-price { font-size: 11.5px; font-weight: 400; opacity: 0.85; }
-    .summary { display: flex; justify-content: space-between; align-items: center; background: #f8fafc; padding: 10px 12px; border-radius: 8px; border: 1px solid #cbd5e1; margin: 12px 0; font-weight: 600; font-size: 14px; }
-    .total-input { width: 110px; padding: 6px 8px; font-size: 16px; font-weight: 700; text-align: right; border: 1px solid #94a3b8; border-radius: 6px; }
-    .btn-submit { width: 100%; padding: 10px; background: #16a34a; color: #fff; border: none; border-radius: 8px; font-size: 15px; font-weight: 600; cursor: pointer; }
-    .btn-submit:hover { background: #15803d; }
-    @page { size: A4 portrait; margin: 5mm; }
-    @media print {
-      body { background: #fff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; margin: 0; }
-      header, .date-nav button, .date-nav input, .stats button, .busy-actions, .modal-backdrop, .branch-switch, .view-mode-switch { display: none !important; }
-      .container { max-width: 100%; margin: 0; padding: 0; }
-      .topbar { border: none; padding: 0 0 4px 0; margin-bottom: 4px; }
-      .day-label { font-size: 14px; margin: 0; }
-      .stats { font-size: 12px; }
-      .branch-schedule-area { width: 100%; margin-left: 0; padding: 0; background: #fff; }
-      .branch-schedule-area::before { display: none; }
-      .schedule-wrap { width: 100%; border: 1px solid #94a3b8; border-radius: 4px; margin: 0 auto; overflow: visible; }
-      .schedule-head, .schedule-row { grid-template-columns: 56px 1fr 1fr; page-break-inside: avoid; }
-      .schedule-head div { padding: 3px 6px; font-size: 11px; }
-      .time-cell { padding: 1px 4px; font-size: 11px; }
-      .slot-cell { padding: 2px 4px; min-height: 22px; }
-      .free-slot, .past-slot { padding: 2px; font-size: 10px; border-radius: 3px; }
-      .busy-slot { padding: 2px 6px; border-radius: 3px; gap: 0; }
-      .busy-top { font-size: 10.5px; line-height: 1.2; }
-    }
-    @media (max-width: 700px) {
-      .branch-schedule-area { padding: 6px 0 82px; border-radius: 10px; }
-      .branch-schedule-area::before { background-size: 310px 210px; background-position: center center; background-size: 520px 347px; }
-      .schedule-wrap { width: calc(100% - 20px); margin: 54px auto 0; }
-      .topbar { gap: 4px; }
-    }
-    @media (max-width: 1250px) {
-      html.schedule-mode .topbar {
-        padding-left: 4px;
-        padding-right: 4px;
-        gap: 3px;
-      }
-      html.schedule-mode .date-nav,
-      html.schedule-mode .stats { gap: 3px; font-size: 11px; }
-      html.schedule-mode .btn-sm { padding-left: 5px; padding-right: 5px; font-size: 10.5px; }
-      html.schedule-mode input[type="date"] { padding-left: 4px; padding-right: 4px; font-size: 11px; }
-      html.schedule-mode .day-label,
-      html.schedule-mode .schedule-branch-label { font-size: 11px; }
-      html.schedule-mode .view-mode-btn { padding-left: 5px; padding-right: 5px; font-size: 10.5px; }
-    }
-
-    @media (max-width: 420px) {
-      .branch-schedule-area { padding: 4px 0 68px; }
-      .branch-schedule-area::before { background-size: 260px 180px; background-position: center center; background-size: 420px 280px; }
-      .schedule-wrap { width: calc(100% - 12px); margin: 46px auto 0; }
-      .view-mode-btn { padding: 4px 6px; font-size: 11px; }
-      .schedule-branch-label { font-size: 11.5px; }
-    }
-
-    /* Телефон + режим расписания: две компактные строки без наложения элементов. */
-    @media (max-width: 700px) {
-      html.schedule-mode .topbar {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr);
-        gap: 3px;
-        padding: 3px 4px;
-        overflow: hidden;
-      }
-
-      html.schedule-mode .date-nav,
-      html.schedule-mode .stats {
-        min-width: 0;
-        width: 100%;
-        flex-wrap: nowrap;
-        overflow: hidden;
-        gap: 2px;
-      }
-
-      html.schedule-mode .date-nav {
-        justify-content: space-between;
-      }
-
-      html.schedule-mode .stats {
-        justify-content: space-between;
-      }
-
-      html.schedule-mode .date-nav .btn-sm,
-      html.schedule-mode .stats .btn-sm {
-        flex: 0 0 auto;
-        padding: 2px 4px;
-        font-size: 9px;
-        line-height: 1.1;
-      }
-
-      html.schedule-mode input[type="date"] {
-        width: 82px;
-        min-width: 82px;
-        padding: 2px 3px;
-        font-size: 10px;
-      }
-
-      html.schedule-mode #prevDay,
-      html.schedule-mode #nextDay {
-        width: 50px;
-        min-width: 50px;
-        overflow: hidden;
-        white-space: nowrap;
-      }
-
-      html.schedule-mode #todayBtn {
-        width: 48px;
-        min-width: 48px;
-      }
-
-      html.schedule-mode .day-label {
-        min-width: 18px;
-        max-width: 18px;
-        margin-left: 0;
-        overflow: hidden;
-        white-space: nowrap;
-        font-size: 10px;
-        flex: 0 0 18px;
-      }
-
-      html.schedule-mode .schedule-branch-label {
-        min-width: 50px;
-        max-width: 55px;
-        overflow: hidden;
-        white-space: nowrap;
-        font-size: 9.5px;
-        flex: 0 0 auto;
-      }
-
-      html.schedule-mode .stats #statsText {
-        min-width: 0;
-        flex: 1 1 auto;
-        overflow: hidden;
-        white-space: nowrap;
-        font-size: 9px;
-      }
-
-      html.schedule-mode .view-mode-switch {
-        flex: 0 0 auto;
-        gap: 1px;
-        padding: 1px;
-      }
-
-      html.schedule-mode .view-mode-btn {
-        padding: 2px 4px;
-        font-size: 9px;
-        line-height: 1.1;
-      }
-    }
-
-    @media (max-width: 380px) {
-      html.schedule-mode .topbar { padding-left: 3px; padding-right: 3px; }
-      html.schedule-mode .date-nav,
-      html.schedule-mode .stats { gap: 1px; }
-      html.schedule-mode .date-nav .btn-sm,
-      html.schedule-mode .stats .btn-sm { padding-left: 3px; padding-right: 3px; font-size: 8.5px; }
-      html.schedule-mode input[type="date"] { width: 76px; min-width: 76px; font-size: 9.5px; }
-      html.schedule-mode #prevDay,
-      html.schedule-mode #nextDay { width: 47px; min-width: 47px; }
-      html.schedule-mode #todayBtn { width: 45px; min-width: 45px; }
-      html.schedule-mode .schedule-branch-label { min-width: 46px; max-width: 50px; font-size: 9px; }
-      html.schedule-mode .stats #statsText { font-size: 8.5px; }
-      html.schedule-mode .view-mode-btn { font-size: 8.5px; padding-left: 3px; padding-right: 3px; }
-    }
-
-    /* Обычный режим: верхняя панель всегда одной строкой.
-       Компактируем интервалы, чтобы все элементы помещались на ПК. */
-    html:not(.schedule-mode) .topbar {
-      flex-wrap: nowrap;
-      justify-content: flex-start;
-      gap: 5px;
-      padding: 5px 8px;
-      overflow: hidden;
-      white-space: nowrap;
-    }
-    html:not(.schedule-mode) .date-nav,
-    html:not(.schedule-mode) .stats {
-      flex-wrap: nowrap;
-      gap: 4px;
-      font-size: 12px;
-      min-width: 0;
-    }
-    html:not(.schedule-mode) .date-nav {
-      flex: 1 1 auto;
-    }
-    html:not(.schedule-mode) .stats {
-      flex: 0 1 auto;
-      margin-left: auto;
-    }
-    html:not(.schedule-mode) .btn-sm {
-      padding: 3px 7px;
-      font-size: 11.5px;
-      line-height: 1.15;
-      white-space: nowrap;
-    }
-    html:not(.schedule-mode) input[type="date"] {
-      padding: 2px 6px;
-      font-size: 12px;
-      flex-shrink: 0;
-    }
-    html:not(.schedule-mode) .day-label,
-    html:not(.schedule-mode) .schedule-branch-label {
-      white-space: nowrap;
-    }
-    html:not(.schedule-mode) .view-mode-switch {
-      gap: 1px;
-      padding: 1px;
-    }
-    html:not(.schedule-mode) .view-mode-btn {
-      padding: 3px 6px;
-      font-size: 11px;
-    }
-
-    /* Режим расписания: оставляем тонкую панель даты/навигации,
-       скрываем большую шапку и крупный выбор подразделения. */
-    html.schedule-mode header { display: none; }
-    html.schedule-mode .branch-switch { display: none; }
-    html.schedule-mode .schedule-branch-label { display: inline; }
-    html.schedule-mode .branch-schedule-area { padding-top: 0; }
-    html.schedule-mode .schedule-wrap { margin-top: 0; width: min(1040px, calc(100% - 24px)); }
-    /* В режиме расписания вся служебная панель помещается в одну строку
-       без горизонтальной прокрутки. Делаем элементы компактнее, но
-       сохраняем все функции: дата, навигация, день, филиал, статистика,
-       PDF, CSV и переключатель режима. */
-    html.schedule-mode .topbar {
-      margin-bottom: 4px;
-      padding: 4px 6px;
-      flex-wrap: nowrap;
-      justify-content: flex-start;
-      gap: 4px;
-      overflow: hidden;
-      white-space: nowrap;
-    }
-    html.schedule-mode .date-nav,
-    html.schedule-mode .stats {
-      flex-wrap: nowrap;
-      flex-shrink: 0;
-      gap: 4px;
-      font-size: 11.5px;
-    }
-    html.schedule-mode .btn-sm {
-      padding: 3px 7px;
-      font-size: 11px;
-      line-height: 1.15;
-    }
-    html.schedule-mode input[type="date"] {
-      padding: 2px 6px;
-      font-size: 11.5px;
-    }
-    html.schedule-mode .day-label {
-      font-size: 12px;
-      margin-left: 2px;
-    }
-    html.schedule-mode .schedule-branch-label {
-      flex-shrink: 0;
-      font-size: 12px;
-    }
-    html.schedule-mode .view-mode-switch {
-      gap: 1px;
-      padding: 1px;
-    }
-    html.schedule-mode .view-mode-btn {
-      padding: 3px 6px;
-      font-size: 11px;
-    }
-  </style>
+/* Единый фон филиала: растягиваем область до нижнего края окна. */
+.branch-schedule-area{
+  position:relative;
+  isolation:isolate;
+  width:100vw;
+  margin-left:calc(50% - 50vw);
+  padding:8px 0 110px;
+  min-height:calc(100vh - 80px);
+  overflow:hidden;
+  background:#fff;
+}
+.branch-schedule-area::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:0;
+  pointer-events:none;
+  background-repeat:repeat;
+  background-position:center top;
+  background-size:700px 467px;
+  opacity:0.95;
+}
+html[data-branch="rabochaya"] .branch-schedule-area::before{background-image:url("background-rabochaya.png")}
+html[data-branch="kotovskogo"] .branch-schedule-area::before{background-image:url("background-kotovskogo.png")}
+.branch-schedule-area>*{position:relative;z-index:1;width:min(1200px,calc(100% - 24px));margin-left:auto;margin-right:auto}
+.branch-switch{position:relative;z-index:2}
+.schedule-wrap{
+  position:relative;
+  width:min(1040px,calc(100% - 36px));
+  background:rgba(255,255,255,.82);
+  border:1px solid #cbd5e1;
+  border-radius:8px;
+  overflow:hidden;
+  margin:76px auto 0;
+  z-index:2;
+  isolation:isolate;
+  box-shadow:0 2px 8px rgba(15,23,42,.06);
+}
+.schedule-head,.schedule-row{position:relative;z-index:1}
+.schedule-head{display:grid;grid-template-columns:70px 1fr 1fr;background:#1e293b;color:#fff;font-weight:600}
+.schedule-head div{padding:6px 10px;font-size:13px;border-right:1px solid #334155}
+.schedule-row{display:grid;grid-template-columns:70px 1fr 1fr;border-top:1px solid #e2e8f0;background:rgba(255,255,255,.28)}
+.time-cell{padding:1px 6px;font-size:12.5px;font-weight:600;background:rgba(248,250,252,.72);display:flex;align-items:center;justify-content:center;border-right:1px solid #e2e8f0}
+.slot-cell{padding:1px 6px;min-height:24px;background:rgba(255,255,255,.24);border-right:1px solid #e2e8f0;display:flex;align-items:stretch}
+.free-slot{width:100%;border:1px dashed #86efac;background:#f0fdf4;color:#166534;font-weight:600;border-radius:6px;cursor:pointer;padding:2px 6px;font-size:12px;line-height:1.2}
+.free-slot:hover{background:#dcfce7}
+.past-slot{width:100%;display:flex;align-items:center;justify-content:center;color:#94a3b8;font-size:12px;background:#f8fafc;border-radius:6px;padding:2px 6px;line-height:1.2}
+.cont-slot{width:100%;border:1px dashed #fdba74;background:#fffbeb;color:#9a3412;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;padding:2px 6px;line-height:1.2}
+.cont-slot.done{background:#f8fafc;border-color:#cbd5e1;color:#64748b;opacity:.72}
+.busy-slot{width:100%;background:#eff6ff;border:1px solid #93c5fd;border-radius:6px;padding:2px 8px;min-height:22px;display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:8px;cursor:pointer}
+.busy-slot.done{background:#f1f5f9;border-color:#cbd5e1;opacity:.75}
+.busy-top{font-size:15px;font-weight:750;display:flex;gap:8px;align-items:center}
+.busy-price{color:#15803d;font-weight:700}
+.busy-info{font-size:11px;color:#475569;display:inline;margin-right:6px}
+.busy-services{font-size:12.5px;font-weight:700;color:#0f172a;display:inline;margin-right:6px}
+.busy-actions{display:flex;gap:4px;flex-shrink:0}
+.mini-btn{padding:2px 6px;font-size:11px;border:1px solid #cbd5e1;background:#fff;border-radius:4px;cursor:pointer}
+.modal-backdrop{display:none;position:fixed;inset:0;background:rgba(15,23,42,.6);z-index:1000;overflow-y:auto;padding:16px;align-items:flex-start;justify-content:center}
+.modal-backdrop.open{display:flex}
+.modal{background:#fff;width:100%;max-width:560px;border-radius:12px;padding:16px 20px;box-shadow:0 20px 25px -5px rgba(0,0,0,.2);margin:auto}
+.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.modal-head h2{margin:0;font-size:18px}
+.close-x{background:none;border:none;font-size:24px;cursor:pointer;color:#64748b}
+.slot-banner{background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;padding:6px 10px;border-radius:6px;font-size:13px;font-weight:600;margin-bottom:12px}
+.field{margin-bottom:10px}
+.field label{display:block;font-size:12.5px;font-weight:600;color:#334155;margin-bottom:4px}
+.field input,.field select{width:100%;padding:7px 10px;border:1px solid #cbd5e1;border-radius:6px;font-size:13.5px}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.wheel-types{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+.wt-btn{padding:7px 8px;border:1px solid #cbd5e1;background:#fff;border-radius:6px;cursor:pointer;font-size:13px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:2px}
+.wt-btn.active{background:#0f172a;color:#fff;border-color:#0f172a}
+.wt-btn:disabled{opacity:.4;cursor:not-allowed}
+.wt-price{font-size:11.5px;font-weight:400;opacity:.85}
+.summary{display:flex;justify-content:space-between;align-items:center;background:#f8fafc;padding:10px 12px;border-radius:8px;border:1px solid #cbd5e1;margin:12px 0;font-weight:600;font-size:14px}
+.total-input{width:110px;padding:6px 8px;font-size:16px;font-weight:700;text-align:right;border:1px solid #94a3b8;border-radius:6px}
+.btn-submit{width:100%;padding:10px;background:#16a34a;color:#fff;border:none;border-radius:8px;font-size:15px;font-weight:600;cursor:pointer}
+@media print{
+ body{background:#fff!important}
+ header,.date-nav button,.date-nav input,.stats button,.busy-actions,.modal-backdrop,.branch-switch,.view-mode-switch{display:none!important}
+ .container{max-width:100%;margin:0;padding:0}
+ .topbar{border:none;padding:0 0 4px;margin-bottom:4px}
+ .branch-schedule-area{width:100%;margin-left:0;padding:0;min-height:0;background:#fff}
+ .branch-schedule-area::before{display:none}
+ .schedule-wrap{width:100%;border:1px solid #94a3b8;margin:0 auto}
+}
+@media(max-width:700px){
+ .brand img{width:40px;height:40px}
+ .branch-switch{grid-template-columns:1fr;gap:8px}
+ .branch-btn{min-height:48px}
+ .branch-schedule-area{padding:6px 0 82px;min-height:calc(100vh - 70px)}
+ .branch-schedule-area::before{background-size:520px 347px}
+ .schedule-wrap{width:calc(100% - 20px);margin:54px auto 0}
+ .topbar{gap:4px}
+}
+@media(max-width:420px){
+ .branch-schedule-area{padding:4px 0 68px;min-height:calc(100vh - 60px)}
+ .branch-schedule-area::before{background-size:420px 280px}
+ .schedule-wrap{width:calc(100% - 12px);margin:46px auto 0}
+}
+html.schedule-mode header{display:none}
+html.schedule-mode .branch-switch{display:none}
+html.schedule-mode .schedule-branch-label{display:inline}
+html.schedule-mode .branch-schedule-area{padding-top:0}
+html.schedule-mode .schedule-wrap{margin-top:0;width:min(1040px,calc(100% - 24px))}
+@media(max-width:700px){
+ html.schedule-mode .topbar{display:grid;grid-template-columns:minmax(0,1fr);gap:3px;padding:3px 4px;overflow:hidden}
+ html.schedule-mode .date-nav,html.schedule-mode .stats{min-width:0;width:100%;flex-wrap:nowrap;overflow:hidden;gap:2px}
+ html.schedule-mode .date-nav{justify-content:space-between}
+ html.schedule-mode .stats{justify-content:space-between}
+ html.schedule-mode .date-nav .btn-sm,html.schedule-mode .stats .btn-sm{flex:0 0 auto;padding:2px 4px;font-size:9px;line-height:1.1}
+ html.schedule-mode input[type=date]{width:82px;min-width:82px;padding:2px 3px;font-size:10px}
+ html.schedule-mode #prevDay,html.schedule-mode #nextDay{width:50px;min-width:50px}
+ html.schedule-mode #todayBtn{width:48px;min-width:48px}
+ html.schedule-mode .day-label{min-width:18px;max-width:18px;overflow:hidden;white-space:nowrap;font-size:10px;flex:0 0 18px}
+ html.schedule-mode .schedule-branch-label{min-width:50px;max-width:55px;overflow:hidden;white-space:nowrap;font-size:9.5px}
+ html.schedule-mode .stats #statsText{min-width:0;flex:1 1 auto;overflow:hidden;white-space:nowrap;font-size:9px}
+ html.schedule-mode .view-mode-switch{flex:0 0 auto;gap:1px;padding:1px}
+ html.schedule-mode .view-mode-btn{padding:2px 4px;font-size:9px;line-height:1.1}
+}
+</style>
 </head>
 <body>
-  <header>
-    <div class="brand">
-      <img src="Tyre.png" alt="Логотип шиномонтажа">
-      <div>
-        <h1>Шиномонтаж — График загрузки постов — <span id="branchLabel">Рабочая</span></h1>
-        <div class="sub">Пн–Сб: 09:00–19:00 • Вс: 10:00–18:00 • Кликните по свободному окну для записи</div>
-      </div>
-    </div>
-    <span class="badge">● Офлайн-база</span>
-  </header>
-  <main class="container">
-    <div class="topbar">
-      <div class="date-nav">
-        <button type="button" class="btn-sm" id="prevDay">← Пред. день</button>
-        <input type="date" id="selectedDate" />
-        <button type="button" class="btn-sm" id="nextDay">След. день →</button>
-        <button type="button" class="btn-sm" id="todayBtn">Сегодня</button>
-        <span class="day-label" id="dayLabel"></span>
-        <span class="schedule-branch-label" id="scheduleBranchLabel"></span>
-      </div>
-      <div class="stats">
-        <span id="statsText"></span>
-        <button type="button" class="btn-sm" id="printDay">Печать / PDF (А4)</button>
-        <button type="button" class="btn-sm" id="exportCsv">Скачать Excel (CSV)</button>
-        <div class="view-mode-switch" role="group" aria-label="Режим отображения">
-          <button type="button" class="view-mode-btn" id="normalModeBtn">Обычный</button>
-          <button type="button" class="view-mode-btn" id="scheduleModeBtn">📋 Расписание</button>
-        </div>
-      </div>
-    </div>
-    <div class="branch-schedule-area">
-      <div class="branch-switch" aria-label="Выбор подразделения">
-        <button type="button" class="branch-btn active" data-branch="rabochaya">Рабочая</button>
-        <button type="button" class="branch-btn" data-branch="kotovskogo">Котовского</button>
-      </div>
-      <div class="schedule-wrap">
-        <div class="schedule-head">
-          <div>Время</div>
-          <div>Пост 1</div>
-          <div>Пост 2</div>
-        </div>
-        <div id="scheduleBody"></div>
-      </div>
-    </div>
-  </main>
-  <div class="modal-backdrop" id="modalBackdrop">
-    <div class="modal">
-      <div class="modal-head">
-        <h2>Запись клиента</h2>
-        <button type="button" class="close-x" id="closeModal">×</button>
-      </div>
-      <div class="slot-banner" id="slotBanner"></div>
-      <div class="grid-3" id="moveControls" style="display:none; grid-template-columns: 1.2fr 1fr 0.9fr; gap: 8px; margin-bottom: 12px;">
-        <div class="field" style="margin:0;">
-          <label for="moveDate">Дата</label>
-          <input id="moveDate" type="date" />
-        </div>
-        <div class="field" style="margin:0;">
-          <label for="moveTime">Время</label>
-          <select id="moveTime"></select>
-        </div>
-        <div class="field" style="margin:0;">
-          <label for="movePost">Пост</label>
-          <select id="movePost">
-            <option value="1">Пост 1</option>
-            <option value="2">Пост 2</option>
-          </select>
-        </div>
-      </div>
-      <div class="field">
-        <label>Длительность работы</label>
-        <div class="grid-2">
-          <button type="button" class="wt-btn dur-btn active" data-dur="30">30 минут (1 слот)</button>
-          <button type="button" class="wt-btn dur-btn" id="dur60Btn" data-dur="60">60 минут (2 слота)</button>
-        </div>
-      </div>
-      <form id="bookingForm">
-        <input type="hidden" id="formTime" />
-        <input type="hidden" id="formPost" />
-        <input type="hidden" id="editId" />
-        <input type="checkbox" id="addBags" style="display:none" />
-        <div class="field">
-          <label for="wheelSize">Размер / тип авто (комплект 4 колеса)</label>
-          <select id="wheelSize"></select>
-        </div>
-        <div class="field">
-          <label>Тип дисков / шин</label>
-          <div class="wheel-types" id="wheelTypes">
-            <button type="button" class="wt-btn" data-type="stamp">Штамп.<span class="wt-price" id="p-stamp">—</span></button>
-            <button type="button" class="wt-btn active" data-type="alloy">Литые<span class="wt-price" id="p-alloy">—</span></button>
-            <button type="button" class="wt-btn" data-type="runflat">RunFlat<span class="wt-price" id="p-runflat">—</span></button>
-          </div>
-        </div>
-        <div class="field">
-          <label for="extraService">Услуги сервиса</label>
-          <select id="extraService">
-            <option value="">— Не выбрано —</option>
-            <option value="Замена масла">Замена масла</option>
-            <option value="Замена торм. колодок">Замена торм. колодок</option>
-            <option value="Регулировка света фар">Регулировка света фар</option>
-            <option value="Ремонт колеса">Ремонт колеса</option>
-            <option value="Правка диска">Правка диска</option>
-            <option value="Мелкосрочный ремонт">Мелкосрочный ремонт</option>
-          </select>
-        </div>
-        <div class="field">
-          <label for="carModel">Авто и госномер</label>
-          <input id="carModel" type="text" placeholder="Vesta А123БВ" />
-        </div>
-        <div class="grid-2">
-          <div class="field">
-            <label for="clientName">Имя клиента</label>
-            <input id="clientName" type="text" placeholder="Не указано" />
-          </div>
-          <div class="field">
-            <label for="clientPhone">Телефон</label>
-            <input id="clientPhone" type="tel" placeholder="Не указан" />
-          </div>
-        </div>
-        <div class="summary">
-          <span>Итого (можно поправить вручную), ₽:</span>
-          <input id="totalPrice" type="number" class="total-input" value="0" step="50" />
-        </div>
-        <button type="submit" class="btn-submit">Записать на этот слот</button>
-      </form>
+<header>
+  <div class="brand">
+    <img src="Tyre.png" alt="Логотип шиномонтажа">
+    <div>
+      <h1>Шиномонтаж — График загрузки постов — <span id="branchLabel">Рабочая</span></h1>
+      <div class="sub">Пн–Сб: 09:00–19:00 • Вс: 10:00–18:00 • Кликните по свободному окну для записи</div>
     </div>
   </div>
-  <style>
-    #modalBackdrop.open { display: flex !important; align-items: flex-start !important; overflow-y: auto !important; padding: 16px !important; }
-    #modalBackdrop .modal { max-height: none !important; height: auto !important; overflow: visible !important; margin: auto !important; }
-  </style>
-  <script src="app.js?v=14"></script>
-  <script src="edit.js?v=14"></script>
-  <script>
-    (function () {
-      function syncBranchBackground() {
-        var active = document.querySelector('.branch-btn.active');
-        var branch = active && active.dataset.branch === 'kotovskogo' ? 'kotovskogo' : 'rabochaya';
-        document.documentElement.setAttribute('data-branch', branch);
-        var label = document.getElementById('scheduleBranchLabel');
-        if (label) label.textContent = branch === 'kotovskogo' ? 'Котовского' : 'Рабочая';
-      }
-      syncBranchBackground();
-      document.querySelectorAll('.branch-btn').forEach(function (btn) {
-        btn.addEventListener('click', function () { setTimeout(syncBranchBackground, 0); });
-        if (window.MutationObserver) {
-          new MutationObserver(syncBranchBackground).observe(btn, { attributes: true, attributeFilter: ['class'] });
-        }
-      });
-
-      var root = document.documentElement;
-
-      /* На телефоне сокращаем только подпись дня: полная подпись
-         возвращается автоматически при переходе на широкий экран. */
-      var dayLabelEl = document.getElementById('dayLabel');
-      function syncMobileDayLabel() {
-        if (!dayLabelEl) return;
-        var isMobile = window.matchMedia('(max-width: 700px)').matches;
-        var full = dayLabelEl.textContent.trim();
-        var shortMap = {
-          'Понедельник': 'Пн',
-          'Вторник': 'Вт',
-          'Среда': 'Ср',
-          'Четверг': 'Чт',
-          'Пятница': 'Пт',
-          'Суббота': 'Сб',
-          'Воскресенье': 'Вс'
-        };
-
-        if (isMobile) {
-          if (full.length > 2) {
-            dayLabelEl.dataset.fullDay = full;
-            var dayName = full.split(' ')[0];
-            dayLabelEl.textContent = shortMap[dayName] || dayName.slice(0, 2);
-          }
-        } else if (dayLabelEl.dataset.fullDay) {
-          dayLabelEl.textContent = dayLabelEl.dataset.fullDay;
-          delete dayLabelEl.dataset.fullDay;
-        }
-      }
-
-      if (dayLabelEl && window.MutationObserver) {
-        new MutationObserver(function () {
-          setTimeout(syncMobileDayLabel, 0);
-        }).observe(dayLabelEl, { childList: true, characterData: true, subtree: true });
-      }
-      window.addEventListener('resize', syncMobileDayLabel);
-      setTimeout(syncMobileDayLabel, 0);
-
-      var normalBtn = document.getElementById('normalModeBtn');
-      var scheduleBtn = document.getElementById('scheduleModeBtn');
-      var modeKey = 'tire_shop_view_mode_v1';
-
-      function applyViewMode(mode) {
-        var schedule = mode === 'schedule';
-        root.classList.toggle('schedule-mode', schedule);
-        if (normalBtn) normalBtn.classList.toggle('active', !schedule);
-        if (scheduleBtn) scheduleBtn.classList.toggle('active', schedule);
-        try { localStorage.setItem(modeKey, schedule ? 'schedule' : 'normal'); } catch (e) {}
-        syncBranchBackground();
-      }
-
-      var savedMode = 'normal';
-      try { savedMode = localStorage.getItem(modeKey) === 'schedule' ? 'schedule' : 'normal'; } catch (e) {}
-      applyViewMode(savedMode);
-
-      if (normalBtn) normalBtn.addEventListener('click', function () { applyViewMode('normal'); });
-      if (scheduleBtn) scheduleBtn.addEventListener('click', function () { applyViewMode('schedule'); });
-      document.addEventListener('keydown', function (e) {
-        if (e.key === 'Escape' && root.classList.contains('schedule-mode')) applyViewMode('normal');
-      });
-    })();
-  </script>
+  <span class="badge">● Офлайн-база</span>
+</header>
+<main class="container">
+  <div class="topbar">
+    <div class="date-nav">
+      <button type="button" class="btn-sm" id="prevDay">← Пред. день</button>
+      <input type="date" id="selectedDate" />
+      <button type="button" class="btn-sm" id="nextDay">След. день →</button>
+      <button type="button" class="btn-sm" id="todayBtn">Сегодня</button>
+      <span class="day-label" id="dayLabel"></span>
+      <span class="schedule-branch-label" id="scheduleBranchLabel"></span>
+    </div>
+    <div class="stats">
+      <span id="statsText"></span>
+      <button type="button" class="btn-sm" id="printDay">Печать / PDF (А4)</button>
+      <button type="button" class="btn-sm" id="exportCsv">Скачать Excel (CSV)</button>
+      <div class="view-mode-switch" role="group" aria-label="Режим отображения">
+        <button type="button" class="view-mode-btn" id="normalModeBtn">Обычный</button>
+        <button type="button" class="view-mode-btn" id="scheduleModeBtn">📋 Расписание</button>
+      </div>
+    </div>
+  </div>
+  <div class="branch-schedule-area">
+    <div class="branch-switch" aria-label="Выбор подразделения">
+      <button type="button" class="branch-btn active" data-branch="rabochaya">Рабочая</button>
+      <button type="button" class="branch-btn" data-branch="kotovskogo">Котовского</button>
+    </div>
+    <div class="schedule-wrap">
+      <div class="schedule-head"><div>Время</div><div>Пост 1</div><div>Пост 2</div></div>
+      <div id="scheduleBody"></div>
+    </div>
+  </div>
+</main>
+<div class="modal-backdrop" id="modalBackdrop">
+  <div class="modal">
+    <div class="modal-head"><h2>Запись клиента</h2><button type="button" class="close-x" id="closeModal">×</button></div>
+    <div class="slot-banner" id="slotBanner"></div>
+    <div class="grid-3" id="moveControls" style="display:none;grid-template-columns:1.2fr 1fr .9fr;gap:8px;margin-bottom:12px;">
+      <div class="field" style="margin:0"><label for="moveDate">Дата</label><input id="moveDate" type="date"></div>
+      <div class="field" style="margin:0"><label for="moveTime">Время</label><select id="moveTime"></select></div>
+      <div class="field" style="margin:0"><label for="movePost">Пост</label><select id="movePost"><option value="1">Пост 1</option><option value="2">Пост 2</option></select></div>
+    </div>
+    <div class="field"><label>Длительность работы</label><div class="grid-2">
+      <button type="button" class="wt-btn dur-btn active" data-dur="30">30 минут (1 слот)</button>
+      <button type="button" class="wt-btn dur-btn" id="dur60Btn" data-dur="60">60 минут (2 слота)</button>
+    </div></div>
+    <form id="bookingForm">
+      <input type="hidden" id="formTime"><input type="hidden" id="formPost"><input type="hidden" id="editId">
+      <input type="checkbox" id="addBags" style="display:none">
+      <div class="field"><label for="wheelSize">Размер / тип авто (комплект 4 колеса)</label><select id="wheelSize"></select></div>
+      <div class="field"><label>Тип дисков / шин</label><div class="wheel-types" id="wheelTypes">
+        <button type="button" class="wt-btn" data-type="stamp">Штамп.<span class="wt-price" id="p-stamp">—</span></button>
+        <button type="button" class="wt-btn active" data-type="alloy">Литые<span class="wt-price" id="p-alloy">—</span></button>
+        <button type="button" class="wt-btn" data-type="runflat">RunFlat<span class="wt-price" id="p-runflat">—</span></button>
+      </div></div>
+      <div class="field"><label for="extraService">Услуги сервиса</label><select id="extraService">
+        <option value="">— Не выбрано —</option><option value="Замена масла">Замена масла</option><option value="Замена торм. колодок">Замена торм. колодок</option><option value="Регулировка света фар">Регулировка света фар</option><option value="Ремонт колеса">Ремонт колеса</option><option value="Правка диска">Правка диска</option><option value="Мелкосрочный ремонт">Мелкосрочный ремонт</option>
+      </select></div>
+      <div class="field"><label for="carModel">Авто и госномер</label><input id="carModel" type="text" placeholder="Vesta А123БВ"></div>
+      <div class="grid-2">
+        <div class="field"><label for="clientName">Имя клиента</label><input id="clientName" type="text" placeholder="Не указано"></div>
+        <div class="field"><label for="clientPhone">Телефон</label><input id="clientPhone" type="tel" placeholder="Не указан"></div>
+      </div>
+      <div class="summary"><span>Итого (можно поправить вручную), ₽:</span><input id="totalPrice" type="number" class="total-input" value="0" step="50"></div>
+      <button type="submit" class="btn-submit">Записать на этот слот</button>
+    </form>
+  </div>
+</div>
+<style>
+#modalBackdrop.open{display:flex!important;align-items:flex-start!important;overflow-y:auto!important;padding:16px!important}
+#modalBackdrop .modal{max-height:none!important;height:auto!important;overflow:visible!important;margin:auto!important}
+</style>
+<script src="app.js?v=14"></script>
+<script src="edit.js?v=14"></script>
+<script>
+(function(){
+ function syncBranchBackground(){
+   var active=document.querySelector('.branch-btn.active');
+   var branch=active&&active.dataset.branch==='kotovskogo'?'kotovskogo':'rabochaya';
+   document.documentElement.setAttribute('data-branch',branch);
+   var label=document.getElementById('scheduleBranchLabel');
+   if(label) label.textContent=branch==='kotovskogo'?'Котовского':'Рабочая';
+ }
+ syncBranchBackground();
+ document.querySelectorAll('.branch-btn').forEach(function(btn){
+   btn.addEventListener('click',function(){setTimeout(syncBranchBackground,0)});
+   if(window.MutationObserver)new MutationObserver(syncBranchBackground).observe(btn,{attributes:true,attributeFilter:['class']});
+ });
+ var root=document.documentElement;
+ var dayLabelEl=document.getElementById('dayLabel');
+ function syncMobileDayLabel(){
+   if(!dayLabelEl)return;
+   var isMobile=window.matchMedia('(max-width:700px)').matches;
+   var full=dayLabelEl.textContent.trim();
+   var shortMap={'Понедельник':'Пн','Вторник':'Вт','Среда':'Ср','Четверг':'Чт','Пятница':'Пт','Суббота':'Сб','Воскресенье':'Вс'};
+   if(isMobile){
+     if(full.length>2){dayLabelEl.dataset.fullDay=full;var dayName=full.split(' ')[0];dayLabelEl.textContent=shortMap[dayName]||dayName.slice(0,2)}
+   }else if(dayLabelEl.dataset.fullDay){dayLabelEl.textContent=dayLabelEl.dataset.fullDay;delete dayLabelEl.dataset.fullDay}
+ }
+ if(dayLabelEl&&window.MutationObserver)new MutationObserver(function(){setTimeout(syncMobileDayLabel,0)}).observe(dayLabelEl,{childList:true,characterData:true,subtree:true});
+ window.addEventListener('resize',syncMobileDayLabel);setTimeout(syncMobileDayLabel,0);
+ var normalBtn=document.getElementById('normalModeBtn'),scheduleBtn=document.getElementById('scheduleModeBtn'),modeKey='tire_shop_view_mode_v1';
+ function applyViewMode(mode){
+   var schedule=mode==='schedule';root.classList.toggle('schedule-mode',schedule);
+   if(normalBtn)normalBtn.classList.toggle('active',!schedule);if(scheduleBtn)scheduleBtn.classList.toggle('active',schedule);
+   try{localStorage.setItem(modeKey,schedule?'schedule':'normal')}catch(e){}
+   syncBranchBackground();
+ }
+ var savedMode='normal';try{savedMode=localStorage.getItem(modeKey)==='schedule'?'schedule':'normal'}catch(e){}
+ applyViewMode(savedMode);
+ if(normalBtn)normalBtn.addEventListener('click',function(){applyViewMode('normal')});
+ if(scheduleBtn)scheduleBtn.addEventListener('click',function(){applyViewMode('schedule')});
+ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&root.classList.contains('schedule-mode'))applyViewMode('normal')});
+})();
+</script>
 </body>
 </html>

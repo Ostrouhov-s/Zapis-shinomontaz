@@ -356,7 +356,6 @@ function renderCell(dateStr, time, post, booking) {
     const endTime = addMinutes(time, 30);
     return '<div class="cont-slot' + doneClass + '">↑ Продолжение записи (до ' + endTime + ')</div>';
   }
-  const doneText = booking.done ? 'Вернуть' : '✓ Выполнено';
   const clientInfo = [booking.name, booking.phone].filter(Boolean).join(' • ') || 'Клиент не указан';
   const durBadge = booking.duration === 60 ? ' [1 час]' : '';
   const services = Array.isArray(booking.services) ? booking.services : [];
@@ -365,9 +364,8 @@ function renderCell(dateStr, time, post, booking) {
     '<span class="busy-price">' + Number(booking.total || 0).toLocaleString('ru-RU') + ' ₽</span></div>' +
     '<div class="busy-info">' + clientInfo + '</div>' +
     '<div class="busy-services">' + services.join(', ') + '</div></div>' +
-    '<div class="busy-actions">' +
-    '<button type="button" class="mini-btn" onclick="event.stopPropagation();toggleDone(\'' + booking.id + '\')">' + doneText + '</button>' +
-    '<button type="button" class="mini-btn del" onclick="event.stopPropagation();deleteBooking(\'' + booking.id + '\')">Отменить</button>' +
+    '<div class="busy-actions">' + 
+    '<button type="button" class="mini-btn del" onclick="event.stopPropagation();deleteBooking(\'' + booking.id + '\')">Отменить</button>' + 
     '</div></div>';
 }
 

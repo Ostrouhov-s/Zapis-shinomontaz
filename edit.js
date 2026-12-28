@@ -97,6 +97,39 @@
       const st = document.createElement('style');
       st.id = 'calcModeStyles';
       st.textContent = `
+      #supabaseCalculator .extra-add-row{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  gap:6px;
+  margin-top:5px;
+  width:100%;
+  min-width:0;
+}
+
+#supabaseCalculator .extra-add-row #extraSelect{
+  width:100%;
+  min-width:0;
+  max-width:100%;
+  padding:6px;
+  box-sizing:border-box;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+
+#supabaseCalculator .extra-add-row #extraAdd{
+  min-width:max-content;
+  width:auto;
+  flex-shrink:0;
+  white-space:nowrap;
+  box-sizing:border-box;
+}
+
+@media(max-width:700px){
+  #supabaseCalculator .extra-add-row{
+    grid-template-columns:minmax(0,1fr) auto;
+  }
+}
         #supabaseCalculator .calc-mode {
           min-height: 56px; padding: 7px 8px; border: 1px solid #cbd5e1;
           border-radius: 7px; cursor: pointer; font: inherit; font-size: 12.5px;
@@ -142,7 +175,7 @@
       '<button type="button" class="calc-mode" data-mode="dem_only">Только снятие/установка<br><span></span></button>'+
       '</div></div>'+
       '<div><b>Дополнительные работы</b>'+
-      '<div style="display:flex;gap:5px;margin-top:5px"><select id="extraSelect" style="flex:1;padding:6px"></select><button type="button" id="extraAdd">Добавить</button></div></div>'+
+      '<div class="extra-add-row"><select id="extraSelect"></select><button type="button" id="extraAdd">Добавить</button></div></div>'+
       '<div style="margin-top:8px"><b>Добавленные работы</b><div id="extraList" style="display:grid;gap:4px;margin-top:4px"></div></div>'+
       '<div style="margin-top:8px;display:flex;align-items:center;gap:8px"><b>Дошиповка</b><input id="studs" type="number" min="0" step="1" value="0" style="width:80px;padding:5px"><span id="studsSum">0 ₽</span></div>';
     document.getElementById('wheelTypes').closest('.field').insertAdjacentElement('afterend', box);

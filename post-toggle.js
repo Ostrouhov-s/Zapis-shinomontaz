@@ -1,21 +1,17 @@
-/* post-toggle.js — переключение ширины Поста 1 / Поста 2 */
+/* post-toggle.js — fix 2 */
 (function () {
   'use strict';
-
   var wrap = document.querySelector('.schedule-wrap');
   if (!wrap) return;
-
   var head = wrap.querySelector('.schedule-head');
   var body = document.getElementById('scheduleBody');
   if (!head || !body) return;
 
-  var p1Head = head.children[1];
-  var p2Head = head.children[2];
+  var p1Head = head.children[1], p2Head = head.children[2];
   if (!p1Head || !p2Head) return;
 
-  var COLLAPSED = '12px';
   var NORMAL = 'minmax(0, 1fr)';
-  var state = 'both'; // both | post1 | post2
+  var state = 'both';
 
   function hasBooking(postNumber) {
     var rows = body.querySelectorAll('.schedule-row');
@@ -27,47 +23,53 @@
     return false;
   }
 
+  function measureHeaderWidth(el) {
+    var cs = getComputedStyle(el);
+    var canvas = measureHeaderWidth.canvas ||
+      (measureHeaderWidth.canvas = document.createElement('canvas'));
+    var ctx = canvas.getContext('2d');
+    ctx.font = cs.font;
+    var text = (el.textContent || '').trim();
+    var w = ctx.measureText(text).width;
+    w += (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0);
+    w += (parseFloat(cs.borderLeftWidth) || 0) + (parseFloat(cs.borderRightWidth) || 0);
+    return Math.ceil(w + 2);
+  }
+
+  function collapsedWidth() {
+    return Math.max(measureHeaderWidth(p1Head), measureHeaderWidth(p2Head)) + 'px';
+  }
+
   function applyState() {
-    var p1Busy = hasBooking(1);
-    var p2Busy = hasBooking(2);
+    var p1Busy = hasBooking(1), p2Busy = hasBooking(2);
 
-    if ((state === 'post1' && p1Busy) ||
-        (state === 'post2' && p2Busy) ||
-        (p1Busy && p2Busy)) {
-      state = 'both';
-    }
+    if ((state === 'post1' && p2Busy) ||
+        (state === 'post2' && p1Busy) ||
+        (p1Busy && p2Busy)) state = 'both';
 
-    wrap.style.setProperty('--post1-width', state === 'post2' ? COLLAPSED : NORMAL);
-    wrap.style.setProperty('--post2-width', state === 'post1' ? COLLAPSED : NORMAL);
+    var cw = collapsedWidth();
+    wrap.style.setProperty('--post1-width', state === 'post2' ? cw : NORMAL);
+    wrap.style.setProperty('--post2-width', state === 'post1' ? cw : NORMAL);
 
     p1Head.classList.toggle('collapsed', state === 'post2');
     p2Head.classList.toggle('collapsed', state === 'post1');
-
-    p1Head.title = p1Busy
-      ? 'Пост 1 нельзя свернуть: на этот день есть запись'
-      : (state === 'post2' ? 'Нажмите, чтобы вернуть оба поста' : 'Нажмите, чтобы свернуть Пост 1');
-
-    p2Head.title = p2Busy
-      ? 'Пост 2 нельзя свернуть: на этот день есть запись'
-      : (state === 'post1' ? 'Нажмите, чтобы вернуть оба поста' : 'Нажмите, чтобы свернуть Пост 2');
   }
 
   function clickPost(postNumber) {
-    if (postNumber === 1) {
-      if (state === 'post2') {
-        state = 'both';
-      } else {
-        if (hasBooking(1)) return;
-        state = 'post1';
-      }
-    } else {
-      if (state === 'post1') {
-        state = 'both';
-      } else {
-        if (hasBooking(2)) return;
-        state = 'post2';
-      }
+    var currentNarrow = state === 'post1' ? 2 : state === 'post2' ? 1 : 0;
+
+    // Нажали на узкий пост — вернуть оба.
+    if (currentNarrow === postNumber) {
+      state = 'both';
+      applyState();
+      return;
     }
+
+    // Будет свернут другой пост — именно его и проверяем.
+    var targetToCollapse = postNumber === 1 ? 2 : 1;
+    if (hasBooking(targetToCollapse)) return;
+
+    state = postNumber === 1 ? 'post1' : 'post2';
     applyState();
   }
 
@@ -76,9 +78,7 @@
     el.classList.add('post-toggle-head');
     el.setAttribute('role', 'button');
     el.setAttribute('tabindex', '0');
-    el.addEventListener('click', function () {
-      clickPost(postNumber);
-    });
+    el.addEventListener('click', function () { clickPost(postNumber); });
     el.addEventListener('keydown', function (e) {
       if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault();
@@ -99,18 +99,15 @@
   document.head.appendChild(style);
 
   if (window.MutationObserver) {
-    new MutationObserver(function () {
-      applyState();
-    }).observe(body, { childList: true, subtree: true });
+    new MutationObserver(applyState).observe(body, {childList:true, subtree:true});
   }
 
   var dateInput = document.getElementById('selectedDate');
-  if (dateInput) {
-    dateInput.addEventListener('change', function () {
-      state = 'both';
-      setTimeout(applyState, 0);
-    });
-  }
+  if (dateInput) dateInput.addEventListener('change', function () {
+    state = 'both';
+    setTimeout(applyState, 0);
+  });
 
+  window.addEventListener('resize', applyState);
   applyState();
 })();
